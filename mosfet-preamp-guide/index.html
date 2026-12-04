@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOSFET Audio Pre-Amp – Visual Step-by-Step Guide</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#1b2333; --mute:#5d6a82; --line:#dde3ee;
+  --blue:#2563eb; --blue-d:#1e40af; --green:#15803d; --amber:#b45309; --red:#b91c1c;
+  --soft-blue:#eaf1ff; --soft-green:#e8f7ee; --soft-amber:#fff4de; --soft-red:#fdecec;
+  --code:#0f172a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.hero{background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#0ea5e9);color:#fff;padding:40px 20px 34px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header.hero h1{margin:0 0 6px;font-size:clamp(24px,4vw,36px);line-height:1.2}
+header.hero p{margin:0;opacity:.92;max-width:700px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:99px;font-size:13px}
+nav.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:7px 14px;border-radius:8px}
+nav.top a:hover{background:var(--soft-blue);color:var(--blue-d)}
+section.part{padding:34px 0 8px}
+.part-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.part-num{background:var(--blue);color:#fff;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+h2{margin:0;font-size:clamp(22px,3.4vw,28px)}
+h3{margin:26px 0 8px;font-size:19px}
+.lead{color:var(--mute);margin:4px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.step .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;margin-top:2px}
+.step .body{min-width:0;flex:1}
+.step h4{margin:2px 0 6px;font-size:17px}
+.step p{margin:6px 0}
+.step ul,.card ul{margin:6px 0 6px 0;padding-left:20px}
+.step li,.card li{margin:3px 0}
+.note,.warn,.tip{border-radius:10px;padding:10px 14px;margin:12px 0;font-size:15px;border-left:4px solid}
+.note{background:var(--soft-blue);border-color:var(--blue)}
+.tip{background:var(--soft-green);border-color:var(--green)}
+.warn{background:var(--soft-amber);border-color:var(--amber)}
+.note b:first-child,.tip b:first-child,.warn b:first-child{margin-right:4px}
+kbd,.k{display:inline-block;font:600 12.5px ui-monospace,Menlo,Consolas,monospace;background:#eef1f7;border:1px solid #cbd3e1;border-bottom-width:2px;border-radius:6px;padding:0 6px;margin:0 1px;color:#26324a}
+code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:#eef1f7;padding:1px 5px;border-radius:5px}
+pre{position:relative;background:var(--code);color:#dbe7ff;padding:14px 16px;border-radius:10px;overflow:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:10px 0}
+pre .c{color:#7f93b8}
+button.copy{position:absolute;top:8px;right:8px;background:#26365a;color:#cfe0ff;border:0;border-radius:6px;font-size:12px;padding:3px 9px;cursor:pointer}
+button.copy:hover{background:#34487a}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#eef2fa}
+.tscroll{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.step{padding:14px}}
+.svgbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin:14px 0;overflow-x:auto}
+.svgbox svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px dashed var(--line)}
+.check:last-child{border:0}
+.check input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--green)}
+.check label{cursor:pointer}
+.check input:checked + label{color:var(--mute);text-decoration:line-through}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.calc .row{display:flex;flex-direction:column}
+.calc label{font-size:13.5px;font-weight:600}
+.calc output{font-weight:700;color:var(--blue-d)}
+input[type=range]{width:100%}
+@media(max-width:700px){.calc{grid-template-columns:1fr}}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.badge{padding:5px 12px;border-radius:99px;font-size:13.5px;font-weight:600}
+.badge.ok{background:var(--soft-green);color:var(--green)}
+.badge.bad{background:var(--soft-red);color:var(--red)}
+.pick{border:2px solid var(--green);position:relative}
+.pick:before{content:"BEST PICK";position:absolute;top:-11px;left:14px;background:var(--green);color:#fff;font-size:11px;font-weight:700;padding:1px 9px;border-radius:99px;letter-spacing:.5px}
+.eq{font-family:ui-serif,Georgia,serif;font-size:17px;background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0;overflow-x:auto}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px;text-align:center}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.tag.opt{background:#eee;color:#555}
+.tag.must{background:var(--soft-red);color:var(--red)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>MOSFET Audio Pre-Amplifier<br>Visual Step-by-Step Guide</h1>
+    <p>From pencil-and-paper design → LTspice simulation → PCB → bench test. Written for a 3rd-semester EE student: every value is already calculated and explained.</p>
+    <div class="chips">
+      <span class="chip">12 V supply</span><span class="chip">2N7000 common-source</span><span class="chip">Gain ≈ 13 V/V</span><span class="chip">fL ≈ 30 Hz</span><span class="chip">fH ≫ 20 kHz</span><span class="chip">RL = 10 kΩ</span>
+    </div>
+  </div>
+</header>
+
+<nav class="top"><div class="wrap">
+  <a href="#idea">0 · Big picture</a>
+  <a href="#paper">1 · Paper design</a>
+  <a href="#ltspice">2 · LTspice</a>
+  <a href="#pcb">3 · PCB</a>
+  <a href="#bench">4 · Bench test</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ====================== 0 ====================== -->
+<section class="part" id="idea">
+  <div class="part-head"><div class="part-num">0</div><h2>The big picture</h2></div>
+  <p class="lead">Know what you're building before you draw anything.</p>
+
+  <div class="card">
+    <b>What the amplifier does:</b> takes a tiny audio signal (20 mV peak-to-peak) and makes it ≈ 13× bigger (≈ 0.26 V pk-pk) without changing its shape. One MOSFET does the amplifying. Everything else (resistors and capacitors) either <b>sets the DC operating point</b> or <b>shapes the frequency response</b>.
+  </div>
+
+  <div class="grid3">
+    <div class="card"><b>① DC bias</b><br>R1, R2, RD, RS set a steady "idle" current of ≈ 5 mA so the MOSFET sits in the <i>saturation</i> region, where it amplifies.</div>
+    <div class="card"><b>② Coupling caps (C1, C2)</b><br>Let AC audio pass but <i>block DC</i>, so the bias isn't disturbed by the signal source or the load. They decide the <b>lower</b> cutoff.</div>
+    <div class="card"><b>③ Bypass cap (C3)</b><br>Shorts RS2 for AC so gain is high at audio frequencies. A small RS1 is left un-bypassed to make gain stable and reduce distortion.</div>
+  </div>
+
+  <h3>Your project checklist</h3>
+  <div class="card" data-check="overall">
+    <div class="check"><input type="checkbox" id="o1"><label for="o1">Hand design + circuit diagram on paper (Part 1)</label></div>
+    <div class="check"><input type="checkbox" id="o2"><label for="o2">LTspice: .op, AC sweep, transient, coupling/bypass study, THD (Part 2)</label></div>
+    <div class="check"><input type="checkbox" id="o3"><label for="o3">PCB schematic → layout → Gerbers (Part 3)</label></div>
+    <div class="check"><input type="checkbox" id="o4"><label for="o4">Buy components &amp; solder board</label></div>
+    <div class="check"><input type="checkbox" id="o5"><label for="o5">Bench measurements: DC bias, gain at many frequencies, waveforms, distortion (Part 4)</label></div>
+    <div class="check"><input type="checkbox" id="o6"><label for="o6">Compare simulation vs hardware in a table + write conclusion</label></div>
+  </div>
+
+  <div class="warn"><b>Honest note:</b> every transistor differs. 2N7000's threshold voltage Vth can be anywhere from 0.8 V to 3 V. The numbers here are a very good <i>starting design</i>; you will probably tweak one resistor (RS1 or R2) after measuring your real board. That's normal and it's good material for your report.</div>
+</section>
+
+<!-- ====================== 1 ====================== -->
+<section class="part" id="paper">
+  <div class="part-head"><div class="part-num">1</div><h2>Circuit diagram &amp; design on paper</h2></div>
+  <p class="lead">Redraw this schematic neatly on paper. Below the drawing are the calculations that justify every value.</p>
+
+  <h3>1.1 · The circuit (copy this)</h3>
+  <div class="svgbox">
+  <svg viewBox="0 0 860 540" width="860" role="img" aria-label="Common-source MOSFET amplifier schematic">
+    <defs>
+      <g id="res"><path d="M0,0 V8 L8,12 L-8,20 L8,28 L-8,36 L8,44 L-8,52 L0,56 V60" fill="none" stroke="#1b2333" stroke-width="2"/></g>
+      <g id="capH"><path d="M0,0 H10 M10,-14 V14 M16,-14 V14 M16,0 H26" fill="none" stroke="#1b2333" stroke-width="2"/></g>
+      <g id="capV"><path d="M0,0 V10 M-14,10 H14 M-14,16 H14 M0,16 V26" fill="none" stroke="#1b2333" stroke-width="2"/></g>
+    </defs>
+    <g font-family="system-ui,sans-serif" font-size="14" fill="#1b2333" stroke-linecap="round">
+      <!-- rails -->
+      <g stroke="#1b2333" stroke-width="2" fill="none">
+        <path d="M300,40 H790"/>
+        <path d="M60,480 H790"/>
+        <!-- R1/R2 column -->
+        <path d="M300,40 V80 M300,140 V300 M300,360 V480"/>
+        <!-- Cin & input -->
+        <path d="M60,240 H140 M166,240 H405"/>
+        <path d="M60,240 V310 M60,350 V480"/>
+        <!-- mosfet -->
+        <path d="M405,195 V285"/>
+        <path d="M418,195 V215 M418,228 V252 M418,265 V285"/>
+        <path d="M418,205 H450 M418,275 H450"/>
+        <!-- RD -->
+        <path d="M450,40 V70 M450,130 V205"/>
+        <!-- source side -->
+        <path d="M450,275 V290 M450,350 V370 M420,370 H510 M420,370 V390 M420,450 V480 M510,396 V480"/>
+        <!-- output -->
+        <path d="M450,205 H540 M566,205 H720 M640,205 V260 M640,320 V480"/>
+        <!-- C4 -->
+        <path d="M760,40 V230 M760,256 V480"/>
+        <!-- terminals -->
+        <path d="M790,40 V40"/>
+      </g>
+      <!-- parts -->
+      <use href="#res" x="300" y="80"/><use href="#res" x="300" y="300"/>
+      <use href="#res" x="450" y="70"/><use href="#res" x="450" y="290"/>
+      <use href="#res" x="420" y="390"/><use href="#res" x="640" y="260"/>
+      <use href="#capH" x="140" y="240"/><use href="#capH" x="540" y="205"/>
+      <use href="#capV" x="510" y="370"/><use href="#capV" x="760" y="230"/>
+      <!-- arrow on source -->
+      <path d="M434,271 L424,275 L434,279 Z" fill="#1b2333"/>
+      <!-- junction dots -->
+      <g fill="#1b2333"><circle cx="300" cy="240" r="4"/><circle cx="450" cy="205" r="4"/><circle cx="450" cy="370" r="4"/><circle cx="640" cy="205" r="4"/><circle cx="60" cy="240" r="4"/><circle cx="760" cy="40" r="4"/><circle cx="760" cy="480" r="4"/><circle cx="450" cy="40" r="4"/><circle cx="300" cy="40" r="4"/></g>
+      <!-- source Vin -->
+      <circle cx="60" cy="330" r="20" fill="#fff" stroke="#1b2333" stroke-width="2"/>
+      <path d="M48,330 q6,-14 12,0 t12,0" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <!-- terminals -->
+      <circle cx="790" cy="40" r="5" fill="#fff" stroke="#1b2333" stroke-width="2"/>
+      <circle cx="790" cy="480" r="5" fill="#fff" stroke="#1b2333" stroke-width="2"/>
+      <circle cx="720" cy="205" r="5" fill="#fff" stroke="#1b2333" stroke-width="2"/>
+      <!-- ground symbol -->
+      <path d="M60,480 V490 M46,490 H74 M52,497 H68 M57,504 H63" stroke="#1b2333" stroke-width="2" fill="none"/>
+
+      <!-- labels: components -->
+      <g font-weight="700">
+        <text x="312" y="115">R1</text><text x="312" y="332">R2</text>
+        <text x="464" y="102">RD</text><text x="464" y="326">RS1</text>
+        <text x="388" y="426" text-anchor="end">RS2</text><text x="652" y="296">RL</text>
+        <text x="140" y="214">C1</text><text x="540" y="173">C2</text>
+        <text x="528" y="394">C3</text><text x="746" y="248" text-anchor="end">C4</text>
+        <text x="322" y="292" fill="#2563eb">Q1 = 2N7000</text>
+        <text x="460" y="22" fill="#b91c1c">+12 V (VDD)</text><text x="800" y="484" fill="#555" font-size="12">GND</text>
+        <text x="20" y="215" fill="#2563eb">Vin</text><text x="730" y="195" fill="#2563eb">Vout</text>
+      </g>
+      <g fill="#5d6a82" font-size="13">
+        <text x="312" y="130">680 kΩ</text><text x="312" y="347">390 kΩ</text>
+        <text x="464" y="118">1 kΩ</text><text x="464" y="341">47 Ω</text>
+        <text x="388" y="441" text-anchor="end">330 Ω</text><text x="652" y="311">10 kΩ</text>
+        <text x="136" y="268">100 nF</text><text x="540" y="188">1 µF</text>
+        <text x="528" y="409">100 µF</text><text x="746" y="263" text-anchor="end">100 µF</text>
+        <text x="528" y="424">(electrolytic, + up)</text>
+        <text x="86" y="326">20 mVpp</text><text x="86" y="342">1 kHz</text>
+        <text x="728" y="222">to scope / load</text>
+        <text x="436" y="300" dy="-6" display="none"></text>
+        
+      </g>
+      <!-- pin labels -->
+      <g font-size="12" fill="#2563eb" font-weight="700">
+        <text x="388" y="233">G</text><text x="456" y="198">D</text><text x="456" y="282" dy="2">S</text>
+      </g>
+      <!-- DC labels -->
+      <g font-size="13" font-weight="700">
+        <rect x="316" y="246" width="82" height="20" rx="5" fill="#fff4de"/><text x="322" y="261" fill="#b45309">VG ≈ 4.4 V</text>
+        <rect x="462" y="132" width="86" height="20" rx="5" fill="#fff4de"/><text x="468" y="147" fill="#b45309">VD ≈ 7 V</text>
+        <rect x="455" y="372" width="0" height="0"/>
+        <rect x="574" y="346" width="86" height="20" rx="5" fill="#fff4de"/><text x="580" y="361" fill="#b45309">VS ≈ 1.9 V</text>
+        <path d="M548,362 L458,372" stroke="#b45309" stroke-dasharray="3 3" fill="none"/>
+        <rect x="462" y="226" width="92" height="20" rx="5" fill="#e8f7ee"/><text x="468" y="241" fill="#15803d">ID ≈ 5 mA ↓</text>
+      </g>
+    </g>
+  </svg>
+  <div class="cap">Single-stage common-source amplifier with voltage-divider bias, partial source degeneration (RS1), bypassed source resistor (RS2 ∥ C3).</div>
+  </div>
+
+  <div class="note"><b>Signal path:</b> Vin → C1 → gate → drain → C2 → Vout (across RL). <b>Bias path:</b> +12 V → R1/R2 divider sets gate voltage; +12 V → RD → drain → source → RS1 + RS2 → GND.</div>
+
+  <h3>1.2 · 2N7000 pin-out — don't get this wrong!</h3>
+  <div class="grid2">
+    <div class="svgbox" style="margin:0">
+      <svg viewBox="0 0 300 190" width="300" aria-label="TO-92 pinout">
+        <g font-family="system-ui,sans-serif">
+          <path d="M70,110 V70 a80,56 0 0 1 160,0 V110 Z" fill="#e9eef8" stroke="#1b2333" stroke-width="2.5"/>
+          <path d="M100,110 V160 M150,110 V160 M200,110 V160" stroke="#1b2333" stroke-width="3"/>
+          <g text-anchor="middle" font-weight="700" font-size="15">
+            <text x="100" y="180" fill="#b91c1c">1 = S</text><text x="150" y="180" fill="#2563eb">2 = G</text><text x="200" y="180" fill="#15803d">3 = D</text>
+            <text x="150" y="82" font-size="13" fill="#5d6a82">flat face toward you,</text><text x="150" y="98" font-size="13" fill="#5d6a82">legs pointing down</text>
+          </g>
+        </g>
+      </svg>
+      <div class="cap">2N7000 (TO-92): Source – Gate – Drain</div>
+    </div>
+    <div class="warn" style="margin:0"><b>Careful:</b> the <b>BS170</b> has the opposite order: <b>D – G – S</b>. Same package, different pins. Always check the datasheet for the exact part number printed on the transistor. A reversed MOSFET won't amplify (and the body diode will conduct).</div>
+  </div>
+
+  <h3>1.3 · DC bias design — 5 steps</h3>
+
+  <div class="step"><div class="n">1</div><div class="body"><h4>Choose the idle drain current and RD</h4>
+    <p>Pick <b>ID ≈ 5 mA</b> (comfortable for a 2N7000 and low power). With <b>RD = 1 kΩ</b>:</p>
+    <div class="eq">V<sub>RD</sub> = I<sub>D</sub>·R<sub>D</sub> = 5 mA × 1 kΩ = 5 V  ⟹  V<sub>D</sub> = 12 − 5 = <b>7 V</b></div>
+    <p>Drain at 7 V is roughly in the middle of the available 2–12 V range → <b>big, symmetrical output swing</b>.</p></div></div>
+
+  <div class="step"><div class="n">2</div><div class="body"><h4>Choose the source voltage and RS</h4>
+    <p>A source resistor gives <i>negative feedback for DC</i>, so bias doesn't wander when Vth changes. Target <b>V<sub>S</sub> ≈ 2 V</b>:</p>
+    <div class="eq">R<sub>S</sub> = V<sub>S</sub> / I<sub>D</sub> = 2 V / 5 mA = 400 Ω  →  RS1 + RS2 = 47 Ω + 330 Ω = <b>377 Ω</b>  ⟹ V<sub>S</sub> ≈ 1.9 V</div></div></div>
+
+  <div class="step"><div class="n">3</div><div class="body"><h4>Find the gate voltage</h4>
+    <p>From the 2N7000 datasheet, V<sub>GS(th)</sub> is typically ≈ 2.1 V. At 5 mA the gate needs a bit above that, say <b>V<sub>GS</sub> ≈ 2.4 V</b>.</p>
+    <div class="eq">V<sub>G</sub> = V<sub>S</sub> + V<sub>GS</sub> ≈ 1.9 + 2.4 ≈ <b>4.3 V</b></div></div></div>
+
+  <div class="step"><div class="n">4</div><div class="body"><h4>Choose R1 and R2 (the gate divider)</h4>
+    <p>No DC current flows into a MOSFET gate, so the divider can use big resistors (so it doesn't load the signal source):</p>
+    <div class="eq">V<sub>G</sub> = 12 · R2/(R1+R2) = 12 × 390k / (680k + 390k) = <b>4.37 V</b> ✔</div>
+    <p>Input resistance for audio: <code>Rin = R1 ∥ R2 ≈ 248 kΩ</code></p></div></div>
+
+  <div class="step"><div class="n">5</div><div class="body"><h4>Check that Q1 is in saturation</h4>
+    <div class="eq">V<sub>DS</sub> = V<sub>D</sub> − V<sub>S</sub> = 7 − 1.9 = 5.1 V   and   V<sub>GS</sub> − V<sub>th</sub> ≈ 0.3 V<br>V<sub>DS</sub> &gt; V<sub>GS</sub> − V<sub>th</sub> ✔ (saturation → amplifier region)</div>
+    <p>Power: P = 5.1 V × 5 mA ≈ 26 mW — tiny, no heatsink needed (2N7000 allows ~350 mW).</p></div></div>
+
+  <h3>1.4 · Small-signal gain — 3 steps</h3>
+
+  <div class="step"><div class="n">6</div><div class="body"><h4>Transconductance gm</h4>
+    <p>For a MOSFET: <code>gm = 2·ID / (VGS − Vth)</code> ≈ 2 × 5 mA / 0.3 V ≈ 33–45 mS. (Datasheet: gfs ≈ 100 mS at 200 mA, so ~45 mS at 5 mA is reasonable.) We use <b>gm ≈ 45 mS</b> → <code>1/gm ≈ 22 Ω</code>.</p></div></div>
+
+  <div class="step"><div class="n">7</div><div class="body"><h4>Mid-band voltage gain</h4>
+    <p>At audio frequencies C1, C2 and C3 act like wires. RS2 is shorted by C3; only RS1 is left in the source:</p>
+    <div class="eq">A<sub>v</sub> = − g<sub>m</sub>(R<sub>D</sub>∥R<sub>L</sub>) / (1 + g<sub>m</sub>R<sub>S1</sub>) ≈ − (R<sub>D</sub>∥R<sub>L</sub>) / (R<sub>S1</sub> + 1/g<sub>m</sub>)</div>
+    <div class="eq">R<sub>D</sub>∥R<sub>L</sub> = 1k ∥ 10k = 909 Ω   →   A<sub>v</sub> ≈ − 909 / (47 + 22) ≈ <b>−13.2 V/V (≈ 22.4 dB)</b> ✔ (spec 10–20)</div>
+    <p>The <b>minus sign</b> means the output is <b>upside-down (180° phase shift)</b>. Normal for common-source.</p>
+    <p>Output for the test signal: 20 mVpp × 13.2 ≈ <b>0.26 Vpp</b>.</p></div></div>
+
+  <div class="step"><div class="n">8</div><div class="body"><h4>Tuning table — pick RS1 to set the gain</h4>
+    <div class="tscroll"><table>
+      <tr><th>RS1</th><th>Gain ≈ 909/(RS1 + 22)</th><th>Comment</th></tr>
+      <tr><td>82 Ω</td><td>8.7</td><td>too low ✘</td></tr>
+      <tr><td>56 Ω</td><td>11.7</td><td>OK, safe</td></tr>
+      <tr><td><b>47 Ω</b></td><td><b>13.2</b></td><td><b>our choice (mid of the 10–20 window)</b></td></tr>
+      <tr><td>33 Ω</td><td>16.5</td><td>OK, more distortion</td></tr>
+      <tr><td>22 Ω</td><td>20.7</td><td>too high ✘</td></tr>
+    </table></div>
+    <div class="tip"><b>Why not RS1 = 0?</b> Gain would be 909/22 ≈ 41 and depend heavily on the transistor, and distortion would be much higher. RS1 trades a little gain for much better stability and lower THD.</div>
+  </div></div>
+
+  <h3>1.5 · Choosing the capacitors (frequency response)</h3>
+  <p class="lead">Each capacitor creates a high-pass corner: <code>f = 1 / (2π·R·C)</code>, where R is the resistance that capacitor "sees".</p>
+  <div class="tscroll"><table>
+    <tr><th>Cap</th><th>Job</th><th>R it sees</th><th>Value</th><th>Corner</th></tr>
+    <tr><td><b>C1</b></td><td>input coupling</td><td>Rin = R1∥R2 ≈ 248 kΩ</td><td>100 nF</td><td>1/(2π·248k·100n) ≈ <b>6.4 Hz</b></td></tr>
+    <tr><td><b>C2</b></td><td>output coupling</td><td>RD + RL = 11 kΩ</td><td>1 µF</td><td>1/(2π·11k·1µ) ≈ <b>14.5 Hz</b></td></tr>
+    <tr><td><b>C3</b></td><td>source bypass</td><td>RS2 ∥ (RS1 + 1/gm) ≈ 330 ∥ 69 ≈ 57 Ω</td><td>100 µF</td><td>1/(2π·57·100µ) ≈ <b>28 Hz</b></td></tr>
+  </table></div>
+  <div class="note"><b>The biggest one wins.</b> C3 (≈ 28 Hz) is the dominant corner, so the lower −3 dB frequency is ≈ <b>30 Hz</b> → meets "≤ 100 Hz" ✔. Notice that the bypass cap is the one that matters most: in Part 2 you'll watch it happen.</div>
+  <p><b>Upper cutoff:</b> set by the MOSFET's internal capacitances (Cgs, Cgd with the Miller effect) and the probe/load capacitance. With a 50 Ω source and RD∥RL ≈ 909 Ω, expect fH in the <b>hundreds of kHz to a few MHz</b> → comfortably ≥ 20 kHz ✔. No extra part is needed for the spec.</p>
+
+  <h3>1.6 · Sketch the expected frequency response</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 620 260" width="620" aria-label="Expected frequency response sketch">
+      <g font-family="system-ui,sans-serif" font-size="12" fill="#1b2333">
+        <rect x="150" y="20" width="270" height="190" fill="#e8f7ee"/>
+        <text x="285" y="36" text-anchor="middle" fill="#15803d" font-weight="700">audio band 100 Hz – 20 kHz</text>
+        <g stroke="#dde3ee"><path d="M60,20 V210 M130,20 V210 M200,20 V210 M270,20 V210 M340,20 V210 M410,20 V210 M480,20 V210 M550,20 V210"/><path d="M60,70 H580 M60,120 H580 M60,170 H580"/></g>
+        <path d="M60,210 H580 M60,20 V210" stroke="#1b2333" stroke-width="2" fill="none"/>
+        <path d="M60,176 C95,160 115,110 150,76 C170,62 190,60 230,60 L480,60 C520,60 540,90 570,140" fill="none" stroke="#2563eb" stroke-width="3"/>
+        <path d="M60,67 H580" stroke="#b45309" stroke-dasharray="5 4"/>
+        <circle cx="150" cy="76" r="5" fill="#b45309"/><circle cx="526" cy="76" r="5" fill="#b45309"/>
+        <text x="64" y="60" fill="#1b2333">22 dB (×13)</text>
+        <text x="150" y="100" fill="#b45309" font-weight="700">fL ≈ 30 Hz</text>
+        <text x="470" y="100" fill="#b45309" font-weight="700">fH ≈ MHz</text>
+        <text x="585" y="68" fill="#b45309" font-size="11">−3 dB</text>
+        <g text-anchor="middle"><text x="60" y="226">1</text><text x="130" y="226">10</text><text x="200" y="226">100</text><text x="270" y="226">1k</text><text x="340" y="226">10k</text><text x="410" y="226">100k</text><text x="480" y="226">1M</text><text x="550" y="226">10M</text><text x="320" y="246">frequency (Hz, log scale)</text></g>
+        <text x="8" y="120" transform="rotate(-90 14,120)" text-anchor="middle">gain (dB)</text>
+      </g>
+    </svg>
+    <div class="cap">Rises at low frequency (C1, C2, C3), flat in the middle, falls at high frequency (transistor capacitances).</div>
+  </div>
+
+  <h3>1.7 · Everything that must be on your paper</h3>
+  <div class="card" data-check="paper">
+    <div class="check"><input type="checkbox" id="p1"><label for="p1"><b>Title + spec table</b> (supply, MOSFET, gain 10–20, fL ≤ 100 Hz, fH ≥ 20 kHz, RL 10 kΩ, Vin 20 mVpp, THD ≤ 5 %)</label></div>
+    <div class="check"><input type="checkbox" id="p2"><label for="p2"><b>Full schematic</b> (above) with: every component name + value, +12 V and GND symbols, Vin source, Vout terminals, RL, and pins G / D / S labelled</label></div>
+    <div class="check"><input type="checkbox" id="p3"><label for="p3"><b>Component polarity marks</b> on C3 and C4 (+ sign)</label></div>
+    <div class="check"><input type="checkbox" id="p4"><label for="p4"><b>DC voltages &amp; current</b> on the drawing: VG, VD, VS, ID (blue/orange labels above)</label></div>
+    <div class="check"><input type="checkbox" id="p5"><label for="p5"><b>DC bias calculations</b> – steps 1 to 5 above, with the saturation check</label></div>
+    <div class="check"><input type="checkbox" id="p6"><label for="p6"><b>Small-signal calculations</b> – gm, Av formula, number, RS1 tuning choice</label></div>
+    <div class="check"><input type="checkbox" id="p7"><label for="p7"><b>Capacitor calculations</b> – C1, C2, C3 corner frequencies (table 1.5) and overall fL</label></div>
+    <div class="check"><input type="checkbox" id="p8"><label for="p8"><b>Frequency-response sketch</b> (1.6) with fL, fH and the audio band marked</label></div>
+    <div class="check"><input type="checkbox" id="p9"><label for="p9"><b>Expected waveforms</b>: small sine in, bigger inverted sine out (draw both, aligned in time)</label></div>
+    <div class="check"><input type="checkbox" id="p10"><label for="p10"><b>Bill of materials</b> (table below)</label></div>
+    <div class="check"><input type="checkbox" id="p11"><label for="p11"><b>2N7000 pin-out</b> sketch (1.2)</label></div>
+  </div>
+
+  <h3>1.8 · Bill of materials</h3>
+  <div class="tscroll"><table>
+    <tr><th>Ref</th><th>Value</th><th>Notes</th></tr>
+    <tr><td>Q1</td><td>2N7000 (or BS170)</td><td>TO-92, check pin order</td></tr>
+    <tr><td>R1</td><td>680 kΩ</td><td>¼ W, 5 %</td></tr>
+    <tr><td>R2</td><td>390 kΩ</td><td>¼ W, 5 %</td></tr>
+    <tr><td>RD</td><td>1 kΩ</td><td>¼ W</td></tr>
+    <tr><td>RS1</td><td>47 Ω</td><td>buy 33 Ω and 56 Ω too, for tuning</td></tr>
+    <tr><td>RS2</td><td>330 Ω</td><td>¼ W</td></tr>
+    <tr><td>RL</td><td>10 kΩ</td><td>the load (on the PCB as a footprint, or clipped on at the output)</td></tr>
+    <tr><td>C1</td><td>100 nF</td><td>film or ceramic</td></tr>
+    <tr><td>C2</td><td>1 µF</td><td>film / ceramic / electrolytic (+ towards Q1)</td></tr>
+    <tr><td>C3</td><td>100 µF, ≥ 16 V</td><td>electrolytic, + to source</td></tr>
+    <tr><td>C4</td><td>100 µF, ≥ 16 V</td><td>supply decoupling, + to +12 V</td></tr>
+    <tr><td>J1, J2, J3</td><td>2-pin headers</td><td>input, output, power (12 V / GND)</td></tr>
+  </table></div>
+
+  <h3>1.9 · Play with it: live frequency-response simulator</h3>
+  <p class="lead">Drag the sliders and see what each part does. (A simple textbook model — LTspice and your hardware will differ slightly. That is fine and worth discussing.)</p>
+  <div class="card">
+    <div class="calc" id="calc"></div>
+    <div class="badges" id="badges"></div>
+    <div class="svgbox" style="border:0;padding:0"><svg id="bode" viewBox="0 0 620 300" width="620" aria-label="Interactive frequency response"></svg></div>
+  </div>
+</section>
+
+<!-- ====================== 2 ====================== -->
+<section class="part" id="ltspice">
+  <div class="part-head"><div class="part-num">2</div><h2>LTspice — what to build &amp; run</h2></div>
+  <p class="lead">LTspice is free from Analog Devices. You'll do 6 simulations on the <i>same</i> schematic.</p>
+
+  <div class="card" data-check="spice">
+    <div class="check"><input type="checkbox" id="s1"><label for="s1">Schematic built, DC operating point matches paper</label></div>
+    <div class="check"><input type="checkbox" id="s2"><label for="s2">AC sweep: midband gain, fL, fH read off with cursors</label></div>
+    <div class="check"><input type="checkbox" id="s3"><label for="s3">Transient: Vin and Vout plotted, gain and 180° inversion shown</label></div>
+    <div class="check"><input type="checkbox" id="s4"><label for="s4">Capacitor study: sweep C1, C2, C3 and compare curves</label></div>
+    <div class="check"><input type="checkbox" id="s5"><label for="s5">Amplitude study: 20 mV → 500 mV, see clipping</label></div>
+    <div class="check"><input type="checkbox" id="s6"><label for="s6">THD from .four / FFT, at 20 mVpp and larger levels</label></div>
+  </div>
+
+  <div class="step"><div class="n">1</div><div class="body"><h4>Install &amp; start a new schematic</h4>
+    <ul><li>Search "LTspice download Analog Devices" → install (Windows/Mac).</li>
+    <li><b>File → New Schematic</b>, then <b>File → Save As…</b> <code>preamp.asc</code> (keep it in a folder with no spaces in the path).</li></ul></div></div>
+
+  <div class="step"><div class="n">2</div><div class="body"><h4>Learn the 8 shortcuts you need</h4>
+    <div class="tscroll"><table>
+      <tr><td><kbd>F2</kbd> component picker</td><td><kbd>R</kbd> resistor</td><td><kbd>C</kbd> capacitor</td><td><kbd>G</kbd> ground</td></tr>
+      <tr><td><kbd>F3</kbd> wire</td><td><kbd>Ctrl</kbd>+<kbd>R</kbd> rotate</td><td><kbd>F4</kbd> net label</td><td><kbd>S</kbd> SPICE directive (.op, .ac …)</td></tr>
+      <tr><td colspan="4">Right-click a part → set its <b>value</b>. Press <kbd>Esc</kbd> to leave a tool. <kbd>F5</kbd> delete, <kbd>F7</kbd> move.</td></tr>
+    </table></div></div></div>
+
+  <div class="step"><div class="n">3</div><div class="body"><h4>Place the parts (same circuit as Part 1)</h4>
+    <ul>
+      <li><b>Resistors:</b> R1 680k, R2 390k, RD 1k, RS1 47, RS2 330, RL 10k. (Use <code>k</code> for kilo, <code>meg</code> for mega, <code>u</code> for micro, <code>n</code> for nano. Careful: <code>m</code> = milli, not mega.)</li>
+      <li><b>Capacitors:</b> C1 100n, C2 1u, C3 100u, C4 100u (C4 is the supply decoupling – optional in simulation).</li>
+      <li><b>MOSFET:</b> <kbd>F2</kbd> → type <code>nmos</code> → OK. Right-click it → <b>Pick New MOSFET</b> → choose <code>2N7002</code> if there's no 2N7000 in the list (they're very similar small-signal parts). See "Add your own 2N7000 model" below.</li>
+      <li><b>Supply:</b> <kbd>F2</kbd> → <code>voltage</code>. Right-click → value <code>12</code>. Name it V1.</li>
+      <li><b>Signal source:</b> another <code>voltage</code>. Right-click → <b>Advanced</b> → choose <b>SINE</b>: DC offset <code>0</code>, Amplitude <code>10m</code>, Freq <code>1k</code>. Under "Small signal AC analysis" put <code>1</code>.</li>
+      <li><b>Ground</b> (<kbd>G</kbd>) on the bottom of RS2, C3, R2, RL and the negative terminals of V1 and Vin.</li>
+      <li>Wire everything with <kbd>F3</kbd>, then name two nets with <kbd>F4</kbd>: <code>in</code> (before C1) and <code>out</code> (after C2).</li>
+    </ul>
+    <div class="note"><b>Why amplitude 10m?</b> The spec is 20 mV <i>peak-to-peak</i>. A sine's amplitude is half of its peak-to-peak value → 10 mV.</div></div></div>
+
+  <div class="step"><div class="n">4</div><div class="body"><h4>Simulation A — DC operating point (<code>.op</code>)</h4>
+    <p>Press <kbd>S</kbd>, type <code>.op</code>, click on the schematic to place it, then press the <b>Run</b> button (running man). A table pops up.</p>
+    <div class="tscroll"><table>
+      <tr><th>Quantity</th><th>Expected</th><th>If it's way off…</th></tr>
+      <tr><td>V(g)</td><td>≈ 4.4 V</td><td>check R1, R2 values</td></tr>
+      <tr><td>V(d)</td><td>≈ 7 V (5–9 V is fine)</td><td>too low → ID too big → increase RS2 or lower R2</td></tr>
+      <tr><td>V(s)</td><td>≈ 1.9 V</td><td></td></tr>
+      <tr><td>Id(M1)</td><td>≈ 5 mA</td><td></td></tr>
+    </table></div>
+    <div class="tip"><b>Rule:</b> keep V(d) between ~5 V and ~9 V so the output can swing up and down equally. If it's off, adjust <b>R2</b> (lower R2 → lower VG → less ID) and re-run. Write final values in your table.</div></div></div>
+
+  <div class="step"><div class="n">5</div><div class="body"><h4>Simulation B — frequency response (AC analysis)</h4>
+    <p>Right-click the <code>.op</code> text → edit it to:</p>
+<pre><button class="copy">copy</button>.ac dec 100 1 10Meg</pre>
+    <p>This sweeps 1 Hz → 10 MHz, 100 points per decade. Run it, then click on the <b>out</b> net to plot V(out). Because Vin's AC amplitude is 1, <b>V(out) is the gain</b> directly.</p>
+    <ul>
+      <li>You see two traces: <b>magnitude in dB</b> (solid) and phase (dashed). Right-click the phase axis → remove it if cluttered.</li>
+      <li><b>Midband gain:</b> read the flat part. Expect ≈ 22 dB (≈ 13 V/V). Conversion: <code>gain = 10^(dB/20)</code>.</li>
+      <li><b>−3 dB points:</b> subtract 3 dB from the flat value (≈ 19 dB). Right-click the trace name → <b>Attached cursor</b> → drag it until it reads that level → that frequency is fL (lower) and fH (upper). Write them down.</li>
+      <li>Take a screenshot (<b>Tools → Copy bitmap to clipboard</b>) for the report.</li>
+    </ul>
+    <div class="note"><b>Expected:</b> fL ≈ 30 Hz, fH from several hundred kHz up to a few MHz (depends on the model). Spec: fL ≤ 100 Hz, fH ≥ 20 kHz.</div></div></div>
+
+  <div class="step"><div class="n">6</div><div class="body"><h4>Simulation C — transient (see the real waveform)</h4>
+    <p>Replace the <code>.ac</code> line with:</p>
+<pre><button class="copy">copy</button>.tran 0 5m 0 1u</pre>
+    <p>(5 ms = 5 cycles of 1 kHz.) Click on <b>in</b>, then Plot → <b>Add Plot Pane</b> and click on <b>out</b> so they appear in separate panes.</p>
+    <ul>
+      <li>The first few ms the output drifts while the capacitors charge — that's the startup transient. Use <code>.tran 0 60m 50m</code> if you want to see only the steady state.</li>
+      <li>Use cursors to read <b>peak-to-peak of Vin</b> (20 mV) and of <b>Vout</b> (≈ 0.26 V) → gain = Vout,pp / Vin,pp.</li>
+      <li>Note: when Vin goes up, Vout goes <b>down</b> — 180° phase inversion.</li>
+    </ul></div></div>
+
+  <div class="step"><div class="n">7</div><div class="body"><h4>Simulation D — the effect of the capacitors</h4>
+    <p>This is what the project asks you to <i>investigate</i>. Use <b>parameter stepping</b>:</p>
+    <ol>
+      <li>Change C3's value to <code>{Cs}</code> (curly brackets).</li>
+      <li>Add directives (<kbd>S</kbd>): </li>
+    </ol>
+<pre><button class="copy">copy</button>.param Cs=100u
+.step param Cs list 1u 10u 47u 100u 470u
+.ac dec 100 1 10Meg</pre>
+    <p>Run → five curves. Bigger C3 = lower fL. Repeat the same trick for <b>C1</b> (<code>{Cin}</code>: <code>.step param Cin list 1n 10n 100n 1u</code>) and <b>C2</b> (<code>{Cout}</code>: <code>.step param Cout list 100n 1u 10u</code>).</p>
+    <div class="tscroll"><table>
+      <tr><th>What you change</th><th>What you should observe</th></tr>
+      <tr><td>C3 smaller</td><td>Gain at low freq falls to ≈ 7 dB (RS2 is un-bypassed, Av ≈ 2.3); fL moves up. <b>Strongest effect.</b></td></tr>
+      <tr><td>C3 removed (delete it)</td><td>Gain at all audio frequencies ≈ 2–3 → fails spec. Shows why bypass is needed.</td></tr>
+      <tr><td>C1 smaller</td><td>Input high-pass corner rises (only when ≤ ~10 nF, since Rin is large)</td></tr>
+      <tr><td>C2 smaller</td><td>Output high-pass corner rises (0.1 µF → ≈ 145 Hz → fails ≤ 100 Hz)</td></tr>
+    </table></div></div></div>
+
+  <div class="step"><div class="n">8</div><div class="body"><h4>Simulation E — output at different input amplitudes</h4>
+    <p>Edit Vin: set amplitude to <code>{Vamp}</code> and run:</p>
+<pre><button class="copy">copy</button>.param Vamp=10m
+.step param Vamp list 10m 50m 100m 250m 500m
+.tran 0 60m 50m</pre>
+    <p>You'll see the output grow, then get <b>flat-topped / squashed</b> (clipping and distortion) when the swing hits the limits (VD can't go below ≈ VS + 0.3 V ≈ 2.2 V or above 12 V).</p>
+    <div class="note"><b>Expected:</b> clean at 20 mVpp; visibly distorted by ≈ 0.5 Vpp input. Save one picture of each case.</div></div></div>
+
+  <div class="step"><div class="n">9</div><div class="body"><h4>Simulation F — THD (distortion)</h4>
+    <p><b>Method 1 – .four</b> (easiest):</p>
+<pre><button class="copy">copy</button>.tran 0 60m 50m
+.four 1k 10 V(out)</pre>
+    <p>Run, then <b>View → SPICE Error Log</b>. Scroll to <b>Fourier components of V(out)</b> — at the end it prints <b>Total Harmonic Distortion: x %</b>. Expect &lt; 1 % at 20 mVpp. Repeat with larger Vin (100 mV, 250 mV amplitude) and make a table THD vs Vin. Target ≤ 5 % at the specified operating level.</p>
+    <p><b>Method 2 – FFT picture:</b> in the waveform window, click on V(out), <b>View → FFT</b>, pick a window with a whole number of cycles. You'll see a tall peak at 1 kHz and tiny peaks at 2 kHz, 3 kHz… (harmonics).</p>
+    <div class="eq">THD = √(V<sub>2</sub>² + V<sub>3</sub>² + V<sub>4</sub>² + …) / V<sub>1</sub> × 100 %</div></div></div>
+
+  <details>
+    <summary>If LTspice has no 2N7000 → add your own model (or use this backup netlist)</summary>
+    <p><b>Option A:</b> download the 2N7000 SPICE model (<code>.lib</code>/<code>.mod</code>) from the manufacturer's product page (onsemi / Vishay → "Models" or "SPICE") → put the file in your project folder → on the schematic press <kbd>S</kbd> and add <code>.lib 2N7000.lib</code> → right-click the transistor and type the model name from inside the file.</p>
+    <p><b>Option B (quick fallback):</b> simple generic model, good enough for a first run. Save this text as <code>preamp.cir</code>, open it with LTspice (File → Open) and press Run. Use <i>one</i> analysis line at a time — remove the <code>*</code> in front of the one you want and comment the others.</p>
+<pre><button class="copy">copy</button>* MOSFET common-source pre-amp
+V1   vdd 0 12
+Vin  in  0 SINE(0 10m 1k) AC 1
+C1   in  g  100n
+R1   vdd g  680k
+R2   g   0  390k
+M1   d g s s N7000
+RD   vdd d  1k
+RS1  s   sx 47
+RS2  sx  0  330
+C3   sx  0  100u
+C2   d   out 1u
+RL   out 0  10k
+Cgs  g s 30p
+Cgd  g d 5p
+.model N7000 NMOS(Level=1 Vto=2.1 Kp=0.2 Lambda=0.01)
+.op
+*.ac dec 100 1 10Meg
+*.tran 0 60m 50m
+*.four 1k 10 V(out)
+.end</pre>
+    <p class="cap" style="text-align:left">The simplified model has Vto = 2.1 V, no body diode and only the two capacitors above; real parts will differ a bit.</p>
+  </details>
+
+  <h3>What to put in the report from LTspice</h3>
+  <div class="card">
+    <ul>
+      <li>Screenshot of the schematic with the .op results.</li>
+      <li>AC plot with cursors on fL and fH; table: midband gain (V/V and dB), fL, fH.</li>
+      <li>Transient plot (Vin on top, Vout below).</li>
+      <li>Overlay plots from the capacitor study (C1, C2, C3) + 2–3 sentences of explanation.</li>
+      <li>Output at different amplitudes + THD table.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ====================== 3 ====================== -->
+<section class="part" id="pcb">
+  <div class="part-head"><div class="part-num">3</div><h2>PCB — software &amp; step by step</h2></div>
+  <p class="lead">Your circuit is small (11 parts), so this is a perfect first PCB.</p>
+
+  <h3>3.1 · Which software?</h3>
+  <div class="grid3">
+    <div class="card pick"><b>KiCad</b> <span class="tag opt">free · offline</span>
+      <ul><li>Free, open-source, no limits</li><li>Industry-accepted; huge part library</li><li>Standard Gerber output that any fab accepts</li><li>Skill you can put on a CV</li></ul>
+      <b>→ Recommended for this project.</b> Download: kicad.org</div>
+    <div class="card"><b>EasyEDA</b> <span class="tag opt">free · in browser</span>
+      <ul><li>Easiest to start – nothing to install</li><li>Parts library tied to JLCPCB/LCSC</li><li>Needs internet; less "serious"</li></ul>
+      Good fallback if your laptop is slow or you are in a hurry.</div>
+    <div class="card"><b>Altium / Eagle / Proteus</b> <span class="tag opt">lab / licence</span>
+      <ul><li>Altium: professional, expensive/licence</li><li>Proteus: common in labs</li></ul>
+      Use it only if your <b>lab specifically requires</b> it — ask your instructor which one the fab lab accepts.</div>
+  </div>
+  <div class="warn"><b>Ask first:</b> check with your lab how the board will be made (in-house milling/etching, or ordered). It changes the minimum track width and whether they want Gerbers or a PDF printout. Below, settings are safe for both.</div>
+
+  <h3>3.2 · Where the parts will go (placement plan)</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 640 300" width="620" aria-label="PCB placement plan">
+      <g font-family="system-ui,sans-serif" font-size="13">
+        <rect x="20" y="20" width="600" height="260" rx="10" fill="#0f5b3a" stroke="#0a3d27" stroke-width="3"/>
+        <g fill="#e6f4ec" stroke="#fff" stroke-width="1.5">
+          <rect x="40" y="110" width="50" height="70" rx="4"/><rect x="550" y="110" width="50" height="70" rx="4"/><rect x="270" y="30" width="100" height="34" rx="4"/>
+        </g>
+        <g fill="#0b3b27" font-weight="700" text-anchor="middle">
+          <text x="65" y="140">J1</text><text x="65" y="158">IN</text>
+          <text x="575" y="140">J2</text><text x="575" y="158">OUT</text>
+          <text x="320" y="46">J3 · +12 V / GND</text><text x="320" y="60" font-size="11">C4 next to it</text>
+        </g>
+        <g fill="#f2d16b" stroke="#fff" stroke-width="1">
+          <rect x="125" y="140" width="50" height="20" rx="3"/> <!-- C1 -->
+          <rect x="205" y="90" width="22" height="55" rx="3"/> <!-- R1 -->
+          <rect x="205" y="185" width="22" height="55" rx="3"/> <!-- R2 -->
+          <circle cx="300" cy="150" r="22"/> <!-- Q1 -->
+          <rect x="325" y="80" width="22" height="45" rx="3"/> <!-- RD -->
+          <rect x="325" y="190" width="22" height="30" rx="3"/> <!-- RS1 -->
+          <rect x="380" y="190" width="22" height="45" rx="3"/> <!-- RS2 -->
+          <circle cx="440" cy="210" r="18"/> <!-- C3 -->
+          <rect x="420" y="140" width="50" height="20" rx="3"/> <!-- C2 -->
+          <rect x="500" y="170" width="22" height="55" rx="3"/> <!-- RL -->
+        </g>
+        <g fill="#0b3b27" font-size="12" font-weight="700" text-anchor="middle">
+          <text x="150" y="154">C1</text><text x="216" y="122">R1</text><text x="216" y="217">R2</text><text x="300" y="154" fill="#7a1010">Q1</text>
+          <text x="336" y="106">RD</text><text x="336" y="209">RS1</text><text x="391" y="217">RS2</text><text x="440" y="214">C3</text>
+          <text x="445" y="154">C2</text><text x="511" y="202">RL</text>
+        </g>
+        <path d="M175,150 H278 M322,150 H420 M470,150 H550" stroke="#f2d16b" stroke-width="3" opacity=".8" fill="none"/>
+        <text x="320" y="272" text-anchor="middle" fill="#cfe9da">suggested board ≈ 60 × 40 mm · signal flows left → right · GND copper fill on the bottom</text>
+      </g>
+    </svg>
+    <div class="cap">Signal goes left → right, the gate network is tiny and close to Q1, and C3/RS2 sit right next to the source.</div>
+  </div>
+
+  <h3>3.3 · KiCad step by step</h3>
+
+  <div class="step"><div class="n">1</div><div class="body"><h4>Create the project</h4>
+    <p>Install KiCad 8 (or 9). <b>File → New Project</b> → name it <code>mosfet_preamp</code>. You get a <b>Schematic Editor</b> and a <b>PCB Editor</b> inside the project.</p></div></div>
+
+  <div class="step"><div class="n">2</div><div class="body"><h4>Draw the schematic (Schematic Editor)</h4>
+    <ul>
+      <li><kbd>A</kbd> = add symbol. Search and place:
+        <ul>
+          <li><code>2N7000</code> (Transistor_FET), <code>R</code> ×6, <code>C</code> ×2, <code>C_Polarized</code> ×2 (C3, C4)</li>
+          <li><code>Conn_01x02_Pin</code> ×3 → J1 (input), J2 (output), J3 (power)</li>
+          <li><kbd>P</kbd> power symbols: <code>+12V</code> and <code>GND</code></li>
+        </ul></li>
+      <li><kbd>W</kbd> = draw wire. <kbd>L</kbd> = net label (name nets <code>IN</code>, <code>OUT</code>).</li>
+      <li><kbd>E</kbd> on a symbol → edit value (680k, 390k, 100n …) and reference.</li>
+      <li>Wire it exactly like the paper schematic in Part 1.</li>
+      <li>Add a <b>PWR_FLAG</b> to the +12V net and to the GND net (otherwise ERC complains).</li>
+      <li>Optional but handy: add test points (<code>TestPoint</code>) on gate, drain and Vout.</li>
+    </ul>
+    <div class="warn"><b>Check the transistor pins:</b> KiCad's <code>2N7000</code> symbol uses the datasheet pin order (S-G-D). If you pick a generic <code>Q_NMOS_GDS</code>/<code>Q_NMOS_GSD</code> symbol the pin order will NOT match your part – pick the symbol for the exact part, or make sure footprint pin numbers match the symbol.</div></div></div>
+
+  <div class="step"><div class="n">3</div><div class="body"><h4>Number the parts and run ERC</h4>
+    <ul><li><b>Tools → Annotate Schematic</b> → Annotate (gives R1, R2…).</li>
+    <li><b>Inspect → Electrical Rules Checker → Run.</b> Fix every error (unconnected pin, missing PWR_FLAG). Warnings about unused pins are OK.</li></ul></div></div>
+
+  <div class="step"><div class="n">4</div><div class="body"><h4>Assign footprints</h4>
+    <p><b>Tools → Assign Footprints</b>. <b>Match the footprint to the part you will actually buy</b> — measure lead spacing and capacitor diameter first.</p>
+    <div class="tscroll"><table>
+      <tr><th>Part</th><th>Footprint to pick</th></tr>
+      <tr><td>2N7000</td><td><code>Package_TO_SOT_THT:TO-92_Inline</code></td></tr>
+      <tr><td>Resistors ¼ W</td><td><code>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</code></td></tr>
+      <tr><td>100 nF, 1 µF (film/ceramic)</td><td><code>Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm_…</code> or <code>C_Disc_D5.0mm_W2.5mm_P5.00mm</code></td></tr>
+      <tr><td>100 µF electrolytic</td><td><code>Capacitor_THT:CP_Radial_D6.3mm_P2.50mm</code></td></tr>
+      <tr><td>Connectors</td><td><code>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</code> (or a screw terminal)</td></tr>
+    </table></div>
+    <div class="tip"><b>Through-hole parts</b> are the easy and right choice for a first board: simple to solder, easy to probe.</div></div></div>
+
+  <div class="step"><div class="n">5</div><div class="body"><h4>Open the PCB Editor and import</h4>
+    <ul><li>Click the PCB icon (or <b>Tools → Update PCB from Schematic</b>, <kbd>F8</kbd>) → <b>Update PCB</b>. All footprints drop in, joined by thin lines (the <i>ratsnest</i> — "connect these pins").</li></ul></div></div>
+
+  <div class="step"><div class="n">6</div><div class="body"><h4>Set rules and board outline</h4>
+    <ul>
+      <li><b>File → Board Setup → Design Rules → Constraints:</b> min clearance <code>0.3 mm</code>, min track width <code>0.3 mm</code>, hole size <code>0.4 mm</code> (safe for hobby/college fabs).</li>
+      <li><b>Net Classes:</b> default track <code>0.4 mm</code>; make a "Power" class (GND, +12V) with <code>0.8 mm</code>.</li>
+      <li>Select layer <code>Edge.Cuts</code> (right panel) → <b>Draw a rectangle</b> (e.g. 60 × 40 mm). Round the corners if you like.</li>
+    </ul></div></div>
+
+  <div class="step"><div class="n">7</div><div class="body"><h4>Place the parts</h4>
+    <ul>
+      <li>Drag parts with <kbd>M</kbd> (move) and <kbd>R</kbd> (rotate). Use the placement plan in 3.2.</li>
+      <li>Keep R1, R2, C1 very close to the gate; keep RS2/C3 close to the source; connectors on the board edges.</li>
+      <li>Aim for the ratsnest lines to cross as little as possible.</li>
+    </ul></div></div>
+
+  <div class="step"><div class="n">8</div><div class="body"><h4>Route the tracks</h4>
+    <ul>
+      <li>Press <kbd>X</kbd> on a pad and click the destination pad. Switch side with <kbd>V</kbd> (adds a via).</li>
+      <li>Do most routing on the <b>top (F.Cu)</b> layer, but leave the <b>bottom (B.Cu)</b> mostly for GND.</li>
+      <li>Keep the signal path IN → C1 → gate and drain → C2 → OUT <b>short and away from</b> the 12 V power track.</li>
+      <li>Rule of thumb: no sharp 90° corners (use 45°), power tracks wider than signal tracks.</li>
+    </ul></div></div>
+
+  <div class="step"><div class="n">9</div><div class="body"><h4>Add the ground plane</h4>
+    <ul>
+      <li>Select <code>B.Cu</code> → <b>Place → Add Filled Zone</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>) → net <code>GND</code> → click the 4 board corners → press <kbd>B</kbd> to fill.</li>
+      <li>A solid GND fill lowers noise (very important for a preamp!) and uses less etchant.</li>
+      <li>Add text on the silkscreen (<code>F.Silkscreen</code>): "IN", "OUT", "+12V", "GND", your name &amp; "C3, C4 +" marks.</li>
+    </ul></div></div>
+
+  <div class="step"><div class="n">10</div><div class="body"><h4>Check the board</h4>
+    <ul>
+      <li><b>Inspect → Design Rules Checker → Run.</b> Fix all errors (clearance, unconnected items).</li>
+      <li>Press <kbd>Alt</kbd>+<kbd>3</kbd> for the <b>3D viewer</b> — visually verify polarity, pin order, fit.</li>
+      <li>Print the board at 100 % on paper and place your real parts on it to check the footprints match.</li>
+    </ul></div></div>
+
+  <div class="step"><div class="n">11</div><div class="body"><h4>Export for manufacturing</h4>
+    <ul>
+      <li><b>File → Fabrication Outputs → Gerbers</b> → Plot. Then <b>Generate Drill Files</b>.</li>
+      <li>Zip the Gerber + drill folder. Send it to your fab lab, or to an online fab (JLCPCB/PCBWay etc.). 2-layer, 1.6 mm, HASL is the standard cheapest option.</li>
+      <li>Also export a PDF of the schematic (<b>File → Plot</b>) for the report.</li>
+    </ul></div></div>
+
+  <div class="step"><div class="n">12</div><div class="body"><h4>Solder in this order</h4>
+    <ol>
+      <li>Resistors (lowest height first) → film capacitors → transistor → electrolytics → headers.</li>
+      <li>Electrolytic: the <b>longer leg is +</b>; the stripe marks −. Match the + on the silkscreen.</li>
+      <li>Before powering: check with a multimeter (continuity) that +12 V is <b>not shorted</b> to GND.</li>
+    </ol></div></div>
+
+  <div class="card" data-check="pcb">
+    <div class="check"><input type="checkbox" id="b1"><label for="b1">Schematic done, ERC clean</label></div>
+    <div class="check"><input type="checkbox" id="b2"><label for="b2">Footprints match real parts</label></div>
+    <div class="check"><input type="checkbox" id="b3"><label for="b3">Board outline, placement and routing done</label></div>
+    <div class="check"><input type="checkbox" id="b4"><label for="b4">GND fill + silkscreen labels</label></div>
+    <div class="check"><input type="checkbox" id="b5"><label for="b5">DRC clean, 3D view checked</label></div>
+    <div class="check"><input type="checkbox" id="b6"><label for="b6">Gerbers + drill exported &amp; zipped</label></div>
+  </div>
+</section>
+
+<!-- ====================== 4 ====================== -->
+<section class="part" id="bench">
+  <div class="part-head"><div class="part-num">4</div><h2>Bench test &amp; report <span class="tag opt">extra, but required by the project</span></h2></div>
+  <p class="lead">Your project asks you to compare simulation vs hardware. Here's the plan.</p>
+
+  <div class="step"><div class="n">1</div><div class="body"><h4>Power-up &amp; DC check</h4>
+    <ul><li>Set the supply to 12 V with a <b>current limit of ~50 mA</b>. Connect. Current should be ≈ 5–8 mA.</li>
+    <li>Measure (DC multimeter) VG, VD, VS. Compare with LTspice. If VD is far from 7 V, change R2 (or RS2) a little.</li></ul></div></div>
+
+  <div class="step"><div class="n">2</div><div class="body"><h4>Gain at different frequencies</h4>
+    <p>Function generator → input (sine, <b>20 mVpp</b>). Scope CH1 on input, CH2 on output. Set the generator's output load to <b>High-Z</b> or check the real amplitude on the scope.</p>
+    <div class="tscroll"><table>
+      <tr><th>f (Hz)</th><th>Vin pp (mV)</th><th>Vout pp (V)</th><th>Gain (V/V)</th><th>Gain (dB)</th><th>LTspice (dB)</th></tr>
+      <tr><td>20</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>50</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>100</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>500</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>1 k</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>5 k</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>20 k</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>100 k</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>500 k</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table></div>
+    <p><b>Gain (dB) = 20·log₁₀(Vout/Vin).</b> The −3 dB points are where gain falls to 0.707 × midband value.</p></div></div>
+
+  <div class="step"><div class="n">3</div><div class="body"><h4>Waveform &amp; distortion at different amplitudes</h4>
+    <ul>
+      <li>At 1 kHz, increase the input: 20 → 50 → 100 → 200 → 400 mVpp. Photograph the scope each time; find where clipping starts.</li>
+      <li><b>THD (if you have an FFT scope / analyser):</b> scope Math → FFT; THD ≈ √(V2²+V3²+…)/V1. Make sure the generator itself is clean.</li>
+      <li><b>If no equipment:</b> treat THD as optional validation. Show the waveform pictures and the FFT harmonic peaks (or compare shape to a sine visually) and say so in the report.</li>
+    </ul></div></div>
+
+  <div class="step"><div class="n">4</div><div class="body"><h4>Demonstrate it</h4>
+    <p>Feed a phone's headphone output (via a 10 kΩ pot as a volume control) or the generator's low-level signal into the input; connect output to a small speaker/amplifier or the scope. Show the signal clearly grows.</p>
+    <div class="tip"><b>Compare table for the report:</b> DC voltages, midband gain, fL, fH, THD — columns: <i>hand calc | LTspice | hardware</i>. Then explain differences (tolerances of resistors/capacitors, real Vth of your 2N7000, probe capacitance, model accuracy).</div></div></div>
+
+  <details>
+    <summary>Troubleshooting cheat-sheet</summary>
+    <div class="tscroll"><table>
+      <tr><th>Symptom</th><th>Likely cause</th></tr>
+      <tr><td>VD ≈ 12 V, no gain</td><td>MOSFET off: VG too low, or pins reversed (check S-G-D!)</td></tr>
+      <tr><td>VD ≈ 1–2 V (very low)</td><td>ID too large: Vth is low in your part → increase RS2 or reduce R2</td></tr>
+      <tr><td>Output tiny at low audio</td><td>C3 missing/reversed or too small</td></tr>
+      <tr><td>Output clipped</td><td>Input too large, or bias point off-centre</td></tr>
+      <tr><td>Noisy / hum</td><td>Long wires, no GND fill, scope ground clip loose</td></tr>
+      <tr><td>Gain much higher than 20</td><td>RS1 missing or too small – raise it</td></tr>
+    </table></div>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Values chosen for a typical 2N7000 — verify against your datasheet and measure your real board. Good luck! 🛠️</div>
+</footer>
+
+<script>
+/* ---------- checklists with saved progress ---------- */
+(function(){
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem('preamp-checks') || '{}'); } catch(e){}
+  document.querySelectorAll('.check input').forEach(function(cb){
+    if (store[cb.id]) cb.checked = true;
+    cb.addEventListener('change', function(){
+      store[cb.id] = cb.checked;
+      try { localStorage.setItem('preamp-checks', JSON.stringify(store)); } catch(e){}
+    });
+  });
+})();
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll('button.copy').forEach(function(b){
+  b.addEventListener('click', function(){
+    var pre = b.parentElement;
+    var text = Array.from(pre.childNodes).filter(function(n){return n!==b;}).map(function(n){return n.textContent;}).join('');
+    function done(){ b.textContent = 'copied'; setTimeout(function(){b.textContent='copy';},1200); }
+    try { navigator.clipboard.writeText(text).then(done, function(){ b.textContent='select + Ctrl+C'; }); }
+    catch(e){ b.textContent='select + Ctrl+C'; }
+  });
+});
+
+/* ---------- live Bode simulator ---------- */
+(function(){
+  var RD=1000, RL=10000, R1=680e3, R2m=390e3, RS2=330, GM=0.045, FH=3e6;
+  var Rin = R1*R2m/(R1+R2m), Rdp = RD*RL/(RD+RL);
+  var defs = [
+    {id:'Rs1', label:'RS1 (un-bypassed source resistor)', vals:[0,10,22,33,47,56,82,100,150], def:4, fmt:function(v){return v+' Ω';}},
+    {id:'C1',  label:'C1 (input coupling)', vals:[1e-9,10e-9,47e-9,100e-9,220e-9,1e-6], def:3, fmt:fc},
+    {id:'C2',  label:'C2 (output coupling)', vals:[100e-9,220e-9,470e-9,1e-6,2.2e-6,4.7e-6,10e-6], def:3, fmt:fc},
+    {id:'Cs',  label:'C3 (source bypass)', vals:[0,1e-6,10e-6,47e-6,100e-6,220e-6,470e-6], def:4, fmt:function(v){return v===0?'none (removed)':fc(v);}},
+    {id:'gm',  label:'gm of your transistor', vals:[0.02,0.03,0.045,0.06,0.08], def:2, fmt:function(v){return (v*1000)+' mS';}}
+  ];
+  function fc(v){ if(v>=1e-6) return (+(v*1e6).toPrecision(3))+' µF'; return (+(v*1e9).toPrecision(3))+' nF'; }
+  var P = {};
+  var calc = document.getElementById('calc');
+  defs.forEach(function(d){
+    var row = document.createElement('div'); row.className='row';
+    row.innerHTML = '<label for="sl_'+d.id+'">'+d.label+': <output id="o_'+d.id+'"></output></label>'+
+      '<input type="range" id="sl_'+d.id+'" min="0" max="'+(d.vals.length-1)+'" step="1" value="'+d.def+'">';
+    calc.appendChild(row);
+    var sl = row.querySelector('input'), out = row.querySelector('output');
+    function upd(){ P[d.id] = d.vals[+sl.value]; out.textContent = d.fmt(P[d.id]); draw(); }
+    sl.addEventListener('input', upd);
+    P[d.id] = d.vals[d.def]; out.textContent = d.fmt(P[d.id]);
+  });
+  function C(r,i){return {r:r,i:i};}
+  function add(a,b){return C(a.r+b.r,a.i+b.i);}
+  function mul(a,b){return C(a.r*b.r-a.i*b.i,a.r*b.i+a.i*b.r);}
+  function div(a,b){var d=b.r*b.r+b.i*b.i;return C((a.r*b.r+a.i*b.i)/d,(a.i*b.r-a.r*b.i)/d);}
+  function mag(a){return Math.hypot(a.r,a.i);}
+  function H(f){
+    var w=2*Math.PI*f, one=C(1,0);
+    var zp = div(C(RS2,0), add(one, C(0,w*RS2*P.Cs)));
+    var Zs = add(C(P.Rs1,0), zp);
+    var A = div(C(P.gm*Rdp,0), add(one, mul(C(P.gm,0), Zs)));
+    var t1=Rin*P.C1, t2=(RD+RL)*P.C2;
+    var h1=div(C(0,w*t1), add(one,C(0,w*t1)));
+    var h2=div(C(0,w*t2), add(one,C(0,w*t2)));
+    var lp=div(one, add(one,C(0,f/FH)));
+    return mag(mul(mul(A,mul(h1,h2)),lp));
+  }
+  var svg = document.getElementById('bode'), badges = document.getElementById('badges');
+  var X0=60,X1=600,Y0=20,Y1=260, YMIN=-20,YMAX=30;
+  function xp(f){return X0+(Math.log10(f)/7)*(X1-X0);}
+  function yp(db){return Y1-((db-YMIN)/(YMAX-YMIN))*(Y1-Y0);}
+  function draw(){
+    var fs=[],dbs=[],i,f,N=280;
+    for(i=0;i<=N;i++){ f=Math.pow(10,7*i/N); fs.push(f); dbs.push(20*Math.log10(H(f)+1e-12)); }
+    var peak=-1e9,pi=0; for(i=0;i<=N;i++){ if(dbs[i]>peak){peak=dbs[i];pi=i;} }
+    var tgt=peak-3, fL=null, fHh=null;
+    for(i=0;i<=pi;i++){ if(dbs[i]>=tgt){ fL=fs[i]; break; } }
+    for(i=N;i>=pi;i--){ if(dbs[i]>=tgt){ fHh=fs[i]; break; } }
+    var g=Math.pow(10,peak/20);
+    var s='<g font-family="system-ui,sans-serif" font-size="11" fill="#1b2333">';
+    s+='<rect x="'+xp(100)+'" y="'+Y0+'" width="'+(xp(20000)-xp(100))+'" height="'+(Y1-Y0)+'" fill="#e8f7ee"/>';
+    for(i=0;i<=7;i++){ var x=xp(Math.pow(10,i)); s+='<path d="M'+x+','+Y0+' V'+Y1+'" stroke="#dde3ee"/><text x="'+x+'" y="'+(Y1+15)+'" text-anchor="middle">'+['1','10','100','1k','10k','100k','1M','10M'][i]+'</text>'; }
+    for(var d=YMIN; d<=YMAX; d+=10){ var y=yp(d); s+='<path d="M'+X0+','+y+' H'+X1+'" stroke="#dde3ee"/><text x="'+(X0-6)+'" y="'+(y+4)+'" text-anchor="end">'+d+'</text>'; }
+    s+='<path d="M'+X0+','+Y1+' H'+X1+' M'+X0+','+Y0+' V'+Y1+'" stroke="#1b2333" stroke-width="1.5"/>';
+    s+='<path d="M'+X0+','+yp(tgt)+' H'+X1+'" stroke="#b45309" stroke-dasharray="5 4"/>';
+    var pts=[]; for(i=0;i<=N;i++){ var yy=Math.max(Y0,Math.min(Y1,yp(dbs[i]))); pts.push(xp(fs[i]).toFixed(1)+','+yy.toFixed(1)); }
+    s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#2563eb" stroke-width="3"/>';
+    if(fL) s+='<circle cx="'+xp(fL)+'" cy="'+yp(tgt)+'" r="5" fill="#b45309"/>';
+    if(fHh) s+='<circle cx="'+xp(fHh)+'" cy="'+yp(tgt)+'" r="5" fill="#b45309"/>';
+    s+='<text x="'+(X0+4)+'" y="'+(Y0+12)+'" fill="#15803d" font-weight="700">green = required band 100 Hz – 20 kHz</text>';
+    s+='<text x="'+((X0+X1)/2)+'" y="'+(Y1+32)+'" text-anchor="middle">frequency (Hz)</text>';
+    s+='<text x="14" y="'+((Y0+Y1)/2)+'" transform="rotate(-90 14,'+((Y0+Y1)/2)+')" text-anchor="middle">gain (dB)</text></g>';
+    svg.innerHTML=s;
+    function fmtF(v){ if(v==null) return '—'; if(v>=1e6) return (v/1e6).toFixed(1)+' MHz'; if(v>=1e3) return (v/1e3).toFixed(1)+' kHz'; return v.toFixed(0)+' Hz'; }
+    var ok1=g>=10&&g<=20, ok2=fL!==null&&fL<=100, ok3=fHh!==null&&fHh>=20000;
+    badges.innerHTML =
+      '<span class="badge '+(ok1?'ok':'bad')+'">Midband gain ≈ '+g.toFixed(1)+' V/V ('+peak.toFixed(1)+' dB) '+(ok1?'✔':'✘ need 10–20')+'</span>'+
+      '<span class="badge '+(ok2?'ok':'bad')+'">fL ≈ '+fmtF(fL)+' '+(ok2?'✔':'✘ need ≤ 100 Hz')+'</span>'+
+      '<span class="badge '+(ok3?'ok':'bad')+'">fH ≈ '+fmtF(fHh)+' '+(ok3?'✔':'✘ need ≥ 20 kHz')+'</span>';
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
