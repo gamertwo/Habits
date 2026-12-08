@@ -79,6 +79,24 @@ input[type=range]{width:100%}
 .eq{font-family:ui-serif,Georgia,serif;font-size:17px;background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0;overflow-x:auto}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:12px 0}
 summary{cursor:pointer;font-weight:600}
+
+.stages{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.stages button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:600 14px system-ui;cursor:pointer;color:var(--ink)}
+.stages button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.stagetxt{font-size:15px;margin:6px 0 10px;min-height:46px}
+.netchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.netchips span.lbl{font-size:13px;color:var(--mute);margin-right:4px}
+.netchips button{border:2px solid transparent;background:#f1f4fa;border-radius:8px;padding:3px 10px;font:600 13px ui-monospace,monospace;cursor:pointer;color:var(--ink)}
+.netchips button.on{border-color:var(--ink);background:#fff}
+.netchips i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.boardbox{background:#0b1220;border-color:#0b1220}
+.boardbox svg{width:100%}
+.fpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:10px 0}
+.fp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--mute)}
+.fp svg{display:block;width:100%;height:auto;margin-bottom:6px}
+.fp b{color:var(--ink);font-size:14px}
+.fp code{font-size:11px}
+h4{margin:18px 0 6px;font-size:16px}
 footer{padding:30px 0 50px;color:var(--mute);font-size:14px;text-align:center}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .tag.opt{background:#eee;color:#555}
@@ -539,44 +557,314 @@ Cgd  g d 5p
   </div>
   <div class="warn"><b>Ask first:</b> check with your lab how the board will be made (in-house milling/etching, or ordered). It changes the minimum track width and whether they want Gerbers or a PDF printout. Below, settings are safe for both.</div>
 
-  <h3>3.2 · Where the parts will go (placement plan)</h3>
-  <div class="svgbox">
-    <svg viewBox="0 0 640 300" width="620" aria-label="PCB placement plan">
-      <g font-family="system-ui,sans-serif" font-size="13">
-        <rect x="20" y="20" width="600" height="260" rx="10" fill="#0f5b3a" stroke="#0a3d27" stroke-width="3"/>
-        <g fill="#e6f4ec" stroke="#fff" stroke-width="1.5">
-          <rect x="40" y="110" width="50" height="70" rx="4"/><rect x="550" y="110" width="50" height="70" rx="4"/><rect x="270" y="30" width="100" height="34" rx="4"/>
-        </g>
-        <g fill="#0b3b27" font-weight="700" text-anchor="middle">
-          <text x="65" y="140">J1</text><text x="65" y="158">IN</text>
-          <text x="575" y="140">J2</text><text x="575" y="158">OUT</text>
-          <text x="320" y="46">J3 · +12 V / GND</text><text x="320" y="60" font-size="11">C4 next to it</text>
-        </g>
-        <g fill="#f2d16b" stroke="#fff" stroke-width="1">
-          <rect x="125" y="140" width="50" height="20" rx="3"/> <!-- C1 -->
-          <rect x="205" y="90" width="22" height="55" rx="3"/> <!-- R1 -->
-          <rect x="205" y="185" width="22" height="55" rx="3"/> <!-- R2 -->
-          <circle cx="300" cy="150" r="22"/> <!-- Q1 -->
-          <rect x="325" y="80" width="22" height="45" rx="3"/> <!-- RD -->
-          <rect x="325" y="190" width="22" height="30" rx="3"/> <!-- RS1 -->
-          <rect x="380" y="190" width="22" height="45" rx="3"/> <!-- RS2 -->
-          <circle cx="440" cy="210" r="18"/> <!-- C3 -->
-          <rect x="420" y="140" width="50" height="20" rx="3"/> <!-- C2 -->
-          <rect x="500" y="170" width="22" height="55" rx="3"/> <!-- RL -->
-        </g>
-        <g fill="#0b3b27" font-size="12" font-weight="700" text-anchor="middle">
-          <text x="150" y="154">C1</text><text x="216" y="122">R1</text><text x="216" y="217">R2</text><text x="300" y="154" fill="#7a1010">Q1</text>
-          <text x="336" y="106">RD</text><text x="336" y="209">RS1</text><text x="391" y="217">RS2</text><text x="440" y="214">C3</text>
-          <text x="445" y="154">C2</text><text x="511" y="202">RL</text>
-        </g>
-        <path d="M175,150 H278 M322,150 H420 M470,150 H550" stroke="#f2d16b" stroke-width="3" opacity=".8" fill="none"/>
-        <text x="320" y="272" text-anchor="middle" fill="#cfe9da">suggested board ≈ 60 × 40 mm · signal flows left → right · GND copper fill on the bottom</text>
-      </g>
-    </svg>
-    <div class="cap">Signal goes left → right, the gate network is tiny and close to Q1, and C3/RS2 sit right next to the source.</div>
+  <h3>3.2 · Finish your KiCad schematic (your screenshot → wired)</h3>
+  <p class="lead">Your parts are all placed — now they must be <b>wired</b>, and a few need fixing first.</p>
+  <div class="grid2">
+    <div class="card"><b>Fix these first</b>
+      <ul>
+        <li>You have <b>5 resistors</b> but the circuit needs <b>6</b> (the 10 kΩ load RL). Press <kbd>A</kbd>, add another <code>R</code> → it becomes R6.</li>
+        <li>Only C3 is polarized. <b>C2 must be polarized too</b> (100 µF supply decoupling): click C2, press <kbd>E</kbd> → <i>Change Symbol</i> → <code>C_Polarized</code>.</li>
+        <li>Press <kbd>E</kbd> on every part and type its value (table below). A schematic full of <code>R</code> and <code>C</code> has no values!</li>
+        <li>Add <code>GND</code> and <code>+12V</code> power symbols (<kbd>P</kbd>) and two <code>PWR_FLAG</code>s.</li>
+      </ul></div>
+    <div class="card"><b>Q1 pins in your picture</b>
+      <ul>
+        <li><b>Pin 2</b> (left) = <b>Gate</b></li>
+        <li><b>Pin 3</b> (top) = <b>Drain</b></li>
+        <li><b>Pin 1</b> (bottom) = <b>Source</b></li>
+      </ul>
+      That matches the real 2N7000 (S-G-D). Nothing to change — just wire G, D and S to the right nets.</div>
   </div>
 
-  <h3>3.3 · KiCad step by step</h3>
+  <h4>Reference → value → role</h4>
+  <div class="tscroll"><table>
+    <tr><th>KiCad ref</th><th>Value</th><th>Role</th><th>Name on paper (Part 1)</th></tr>
+    <tr><td>R1</td><td>680k</td><td>bias: +12 V → gate</td><td>R1</td></tr>
+    <tr><td>R2</td><td>390k</td><td>bias: gate → GND</td><td>R2</td></tr>
+    <tr><td>R3</td><td>330</td><td>source resistor with bypass cap</td><td>RS2</td></tr>
+    <tr><td>R4</td><td>1k</td><td>drain resistor</td><td>RD</td></tr>
+    <tr><td>R5</td><td>47</td><td>source resistor, not bypassed</td><td>RS1</td></tr>
+    <tr><td>R6 <i>(new)</i></td><td>10k</td><td>load</td><td>RL</td></tr>
+    <tr><td>C1</td><td>100n</td><td>input coupling</td><td>C1</td></tr>
+    <tr><td>C4</td><td>1µ</td><td>output coupling (the one in line with the drain)</td><td>C2</td></tr>
+    <tr><td>C3</td><td>100µ</td><td>source bypass</td><td>C3</td></tr>
+    <tr><td>C2</td><td>100µ (polarized)</td><td>supply decoupling</td><td>C4</td></tr>
+    <tr><td>J1 / J3 / J2</td><td>—</td><td>input / output / power connector</td><td>pin 1 = signal (or +12 V), pin 2 = GND</td></tr>
+  </table></div>
+
+  <h4>Which pins connect together (pin-by-pin netlist)</h4>
+  <div class="tscroll"><table><tr><th>Net</th><th>Pins that must be connected</th><th>How to draw it in KiCad</th></tr><tr><td><span class="dot" style="background:#ff5d5d"></span><b>+12V</b></td><td>J2.1 · R1.1 · R4.1 · C2.1(+)</td><td>top red rail</td></tr><tr><td><span class="dot" style="background:#4c8dff"></span><b>GND</b></td><td>J1.2 · J2.2 · J3.2 · R2.2 · R3.2 · R6.2 · C3.2(−) · C2.2(−)</td><td>ground symbol everywhere</td></tr><tr><td><span class="dot" style="background:#ffb703"></span><b>IN</b></td><td>J1.1 · C1.1</td><td>label <code>IN</code></td></tr><tr><td><span class="dot" style="background:#2ec4b6"></span><b>GATE</b></td><td>C1.2 · R1.2 · R2.1 · Q1.2</td><td>label <code>GATE</code></td></tr><tr><td><span class="dot" style="background:#c77dff"></span><b>DRAIN</b></td><td>Q1.3 · R4.2 · C4.1</td><td>label <code>DRAIN</code></td></tr><tr><td><span class="dot" style="background:#5ec8f2"></span><b>OUT</b></td><td>C4.2 · R6.1 · J3.1</td><td>label <code>OUT</code></td></tr><tr><td><span class="dot" style="background:#a7c957"></span><b>SRC</b></td><td>Q1.1 · R5.1</td><td>label <code>SRC</code></td></tr><tr><td><span class="dot" style="background:#f4a261"></span><b>SBYP</b></td><td>R5.2 · R3.1 · C3.1(+)</td><td>label <code>SBYP</code></td></tr></table></div>
+  <div class="tip"><b>Wiring trick:</b> don't draw long wires. Put a short wire stub on each pin, then press <kbd>L</kbd> and type the net name (e.g. <code>GATE</code>) on every stub. Same name = same wire. Use the <code>GND</code> / <code>+12V</code> symbols for the two power nets.</div>
+
+  <h3>3.3 · The finished board — build it up stage by stage</h3>
+  <p class="lead">This is a <b>to-scale 70 × 42 mm</b> two-layer board (grid squares = 5 mm). Press the stage buttons to watch it grow, hover a pad to see its net, and click a net chip to light up one connection.</p>
+  <div class="card" id="boardcard">
+    <div class="stages" id="stages">
+      <button data-s="1" class="on">① Place + ratsnest</button><button data-s="2">② Route tracks</button><button data-s="3">③ GND pour</button><button data-s="4">④ Silkscreen</button><button data-s="5">⑤ Assembled</button>
+    </div>
+    <div class="stagetxt" id="stagetxt"></div>
+    <div class="netchips" id="netchips"></div>
+    <div class="svgbox boardbox"><svg id="board" viewBox="-3 -3 76 48" width="940" data-stage="1" role="img" aria-label="Detailed PCB layout drawn to scale" font-family="system-ui,sans-serif">
+<defs>
+<pattern id="hatch" width="1" height="1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="1" fill="#2f6fd0" fill-opacity=".30"/><path d="M0,0 H1" stroke="#7fb0ff" stroke-width=".18" stroke-opacity=".7"/></pattern>
+<mask id="pourmask"><rect x="0.6" y="0.6" width="68.8" height="40.8" fill="#fff"/>
+<circle cx="5" cy="19.46" r="1.9" fill="#000"/>
+<circle cx="31" cy="3.5" r="1.9" fill="#000"/>
+<circle cx="65" cy="16.92" r="1.9" fill="#000"/>
+<circle cx="14" cy="19.46" r="1.9" fill="#000"/>
+<circle cx="19" cy="19.46" r="1.9" fill="#000"/>
+<circle cx="24" cy="6.76" r="1.9" fill="#000"/>
+<circle cx="24" cy="16.92" r="1.9" fill="#000"/>
+<circle cx="24" cy="22.0" r="1.9" fill="#000"/>
+<circle cx="32" cy="16.92" r="1.9" fill="#000"/>
+<circle cx="32" cy="19.46" r="1.9" fill="#000"/>
+<circle cx="32" cy="22.0" r="1.9" fill="#000"/>
+<circle cx="38" cy="6.76" r="1.9" fill="#000"/>
+<circle cx="38" cy="16.92" r="1.9" fill="#000"/>
+<circle cx="43" cy="16.92" r="1.9" fill="#000"/>
+<circle cx="48" cy="16.92" r="1.9" fill="#000"/>
+<circle cx="55" cy="16.92" r="1.9" fill="#000"/>
+<circle cx="32" cy="25.0" r="1.9" fill="#000"/>
+<circle cx="32" cy="35.16" r="1.9" fill="#000"/>
+<circle cx="38" cy="35.16" r="1.9" fill="#000"/>
+<circle cx="44" cy="35.16" r="1.9" fill="#000"/>
+<circle cx="45" cy="6.76" r="1.9" fill="#000"/>
+<circle cx="3.5" cy="3.5" r="3.3" fill="#000"/>
+<circle cx="66.5" cy="3.5" r="3.3" fill="#000"/>
+<circle cx="3.5" cy="38.5" r="3.3" fill="#000"/>
+<circle cx="66.5" cy="38.5" r="3.3" fill="#000"/>
+</mask></defs>
+<rect x="-3" y="-3" width="76" height="48" fill="#0b1220"/>
+<g stroke="#1b2a44" stroke-width=".05">
+<path d="M0,0 V42"/>
+<path d="M5,0 V42"/>
+<path d="M10,0 V42"/>
+<path d="M15,0 V42"/>
+<path d="M20,0 V42"/>
+<path d="M25,0 V42"/>
+<path d="M30,0 V42"/>
+<path d="M35,0 V42"/>
+<path d="M40,0 V42"/>
+<path d="M45,0 V42"/>
+<path d="M50,0 V42"/>
+<path d="M55,0 V42"/>
+<path d="M60,0 V42"/>
+<path d="M65,0 V42"/>
+<path d="M70,0 V42"/>
+<path d="M0,0 H70"/>
+<path d="M0,5 H70"/>
+<path d="M0,10 H70"/>
+<path d="M0,15 H70"/>
+<path d="M0,20 H70"/>
+<path d="M0,25 H70"/>
+<path d="M0,30 H70"/>
+<path d="M0,35 H70"/>
+<path d="M0,40 H70"/>
+</g>
+<rect x="0" y="0" width="70" height="42" rx="1.5" fill="#0d3b2a"/>
+<g data-min="3"  data-net="GND" data-color="#4c8dff"><rect x="0" y="0" width="70" height="42" fill="url(#hatch)" mask="url(#pourmask)"/>
+<path d="M3.1,22.0 H6.9 M5,20.1 V23.9" stroke="#7fb0ff" stroke-width=".45" opacity=".9"/>
+<path d="M31.64,3.5 H35.44 M33.54,1.6 V5.4" stroke="#7fb0ff" stroke-width=".45" opacity=".9"/>
+<path d="M63.1,19.46 H66.9 M65,17.560000000000002 V21.36" stroke="#7fb0ff" stroke-width=".45" opacity=".9"/>
+<path d="M22.1,32.16 H25.9 M24,30.259999999999998 V34.059999999999995" stroke="#7fb0ff" stroke-width=".45" opacity=".9"/>
+<path d="M53.1,27.08 H56.9 M55,25.18 V28.979999999999997" stroke="#7fb0ff" stroke-width=".45" opacity=".9"/>
+<path d="M36.1,25.0 H39.9 M38,23.1 V26.9" stroke="#7fb0ff" stroke-width=".45" opacity=".9"/>
+<path d="M42.1,32.66 H45.9 M44,30.759999999999998 V34.559999999999995" stroke="#7fb0ff" stroke-width=".45" opacity=".9"/>
+<path d="M43.1,9.26 H46.9 M45,7.359999999999999 V11.16" stroke="#7fb0ff" stroke-width=".45" opacity=".9"/>
+</g>
+<g data-max="1" stroke-width=".12" stroke-dasharray=".5 .35" fill="none">
+<path data-net="IN" data-color="#ffb703" d="M5,19.46 L14,19.46" stroke="#e8e8e8"/>
+<path data-net="GND" data-color="#4c8dff" d="M5,22.0 L24,32.16" stroke="#e8e8e8"/>
+<path data-net="GND" data-color="#4c8dff" d="M24,32.16 L38,25.0" stroke="#e8e8e8"/>
+<path data-net="GND" data-color="#4c8dff" d="M38,25.0 L44,32.66" stroke="#e8e8e8"/>
+<path data-net="GND" data-color="#4c8dff" d="M44,32.66 L55,27.08" stroke="#e8e8e8"/>
+<path data-net="GND" data-color="#4c8dff" d="M55,27.08 L65,19.46" stroke="#e8e8e8"/>
+<path data-net="GND" data-color="#4c8dff" d="M65,19.46 L45,9.26" stroke="#e8e8e8"/>
+<path data-net="GND" data-color="#4c8dff" d="M45,9.26 L33.54,3.5" stroke="#e8e8e8"/>
+<path data-net="+12V" data-color="#ff5d5d" d="M24,6.76 L31,3.5" stroke="#e8e8e8"/>
+<path data-net="+12V" data-color="#ff5d5d" d="M31,3.5 L38,6.76" stroke="#e8e8e8"/>
+<path data-net="+12V" data-color="#ff5d5d" d="M38,6.76 L45,6.76" stroke="#e8e8e8"/>
+<path data-net="OUT" data-color="#5ec8f2" d="M48,16.92 L55,16.92" stroke="#e8e8e8"/>
+<path data-net="OUT" data-color="#5ec8f2" d="M55,16.92 L65,16.92" stroke="#e8e8e8"/>
+<path data-net="GATE" data-color="#2ec4b6" d="M19,19.46 L24,16.92" stroke="#e8e8e8"/>
+<path data-net="GATE" data-color="#2ec4b6" d="M24,16.92 L24,22.0" stroke="#e8e8e8"/>
+<path data-net="GATE" data-color="#2ec4b6" d="M24,22.0 L32,19.46" stroke="#e8e8e8"/>
+<path data-net="DRAIN" data-color="#c77dff" d="M32,16.92 L38,16.92" stroke="#e8e8e8"/>
+<path data-net="DRAIN" data-color="#c77dff" d="M38,16.92 L43,16.92" stroke="#e8e8e8"/>
+<path data-net="SRC" data-color="#a7c957" d="M32,22.0 L32,25.0" stroke="#e8e8e8"/>
+<path data-net="SBYP" data-color="#f4a261" d="M32,35.16 L38,35.16" stroke="#e8e8e8"/>
+<path data-net="SBYP" data-color="#f4a261" d="M38,35.16 L44,35.16" stroke="#e8e8e8"/>
+</g>
+<g data-min="2"  stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path data-net="+12V" data-color="#ff5d5d" d="M24,6.76 L45,6.76" stroke="#e8454b" stroke-width="0.8"/>
+<path data-net="+12V" data-color="#ff5d5d" d="M31,3.5 L31,6.76" stroke="#e8454b" stroke-width="0.8"/>
+<path data-net="IN" data-color="#ffb703" d="M5,19.46 L14,19.46" stroke="#e8454b" stroke-width="0.4"/>
+<path data-net="GATE" data-color="#2ec4b6" d="M19,19.46 L32,19.46" stroke="#e8454b" stroke-width="0.4"/>
+<path data-net="GATE" data-color="#2ec4b6" d="M24,16.92 L24,22.0" stroke="#e8454b" stroke-width="0.4"/>
+<path data-net="DRAIN" data-color="#c77dff" d="M32,16.92 L43,16.92" stroke="#e8454b" stroke-width="0.4"/>
+<path data-net="OUT" data-color="#5ec8f2" d="M48,16.92 L65,16.92" stroke="#e8454b" stroke-width="0.4"/>
+<path data-net="SRC" data-color="#a7c957" d="M32,22.0 L32,25.0" stroke="#e8454b" stroke-width="0.4"/>
+<path data-net="SBYP" data-color="#f4a261" d="M32,35.16 L44,35.16" stroke="#e8454b" stroke-width="0.4"/>
+</g>
+<g data-min="1"  stroke="#f4f4f4" stroke-width=".18" fill="none">
+<rect x="22.75" y="8.69" width="2.5" height="6.3"/>
+<rect x="22.75" y="23.93" width="2.5" height="6.3"/>
+<rect x="36.75" y="8.69" width="2.5" height="6.3"/>
+<rect x="30.75" y="26.93" width="2.5" height="6.3"/>
+<rect x="36.75" y="26.93" width="2.5" height="6.3"/>
+<rect x="53.75" y="18.85" width="2.5" height="6.3"/>
+<rect x="11.9" y="18.21" width="7.2" height="2.5"/><rect x="41.9" y="15.67" width="7.2" height="2.5"/>
+<path d="M30.4,15.2 A4.3,4.3 0 0 1 30.4,23.8 Z"/>
+<circle cx="44" cy="33.91" r="3.3"/><circle cx="45" cy="8.01" r="3.3"/>
+<rect x="3.7" y="18.19" width="2.6" height="5.1"/><rect x="63.7" y="15.65" width="2.6" height="5.1"/><rect x="29.7" y="2.2" width="5.1" height="2.6"/>
+<circle cx="3.5" cy="3.5" r="1.6" fill="#0b1220" stroke="#f4f4f4"/>
+<circle cx="66.5" cy="3.5" r="1.6" fill="#0b1220" stroke="#f4f4f4"/>
+<circle cx="3.5" cy="38.5" r="1.6" fill="#0b1220" stroke="#f4f4f4"/>
+<circle cx="66.5" cy="38.5" r="1.6" fill="#0b1220" stroke="#f4f4f4"/>
+</g>
+<rect x="0" y="0" width="70" height="42" rx="1.5" fill="none" stroke="#f5e663" stroke-width=".3"/>
+<g>
+<g class="pad" data-net="IN" data-color="#ffb703"><title>J1 pin 1 → net IN</title><rect x="4.15" y="18.61" width="1.7" height="1.7" rx=".2" fill="#d8b45a"/><circle cx="5" cy="19.46" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GND" data-color="#4c8dff"><title>J1 pin 2 → net GND</title><circle cx="5" cy="22.0" r=".85" fill="#d8b45a"/><circle cx="5" cy="22.0" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="+12V" data-color="#ff5d5d"><title>J2 pin 1 → net +12V</title><rect x="30.15" y="2.65" width="1.7" height="1.7" rx=".2" fill="#d8b45a"/><circle cx="31" cy="3.5" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GND" data-color="#4c8dff"><title>J2 pin 2 → net GND</title><circle cx="33.54" cy="3.5" r=".85" fill="#d8b45a"/><circle cx="33.54" cy="3.5" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="OUT" data-color="#5ec8f2"><title>J3 pin 1 → net OUT</title><rect x="64.15" y="16.07" width="1.7" height="1.7" rx=".2" fill="#d8b45a"/><circle cx="65" cy="16.92" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GND" data-color="#4c8dff"><title>J3 pin 2 → net GND</title><circle cx="65" cy="19.46" r=".85" fill="#d8b45a"/><circle cx="65" cy="19.46" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="IN" data-color="#ffb703"><title>C1 pin 1 → net IN</title><circle cx="14" cy="19.46" r=".85" fill="#d8b45a"/><circle cx="14" cy="19.46" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GATE" data-color="#2ec4b6"><title>C1 pin 2 → net GATE</title><circle cx="19" cy="19.46" r=".85" fill="#d8b45a"/><circle cx="19" cy="19.46" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="+12V" data-color="#ff5d5d"><title>R1 pin 1 → net +12V</title><circle cx="24" cy="6.76" r=".85" fill="#d8b45a"/><circle cx="24" cy="6.76" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GATE" data-color="#2ec4b6"><title>R1 pin 2 → net GATE</title><circle cx="24" cy="16.92" r=".85" fill="#d8b45a"/><circle cx="24" cy="16.92" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GATE" data-color="#2ec4b6"><title>R2 pin 1 → net GATE</title><circle cx="24" cy="22.0" r=".85" fill="#d8b45a"/><circle cx="24" cy="22.0" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GND" data-color="#4c8dff"><title>R2 pin 2 → net GND</title><circle cx="24" cy="32.16" r=".85" fill="#d8b45a"/><circle cx="24" cy="32.16" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="DRAIN" data-color="#c77dff"><title>Q1 pin 3 → net DRAIN</title><circle cx="32" cy="16.92" r=".85" fill="#d8b45a"/><circle cx="32" cy="16.92" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GATE" data-color="#2ec4b6"><title>Q1 pin 2 → net GATE</title><circle cx="32" cy="19.46" r=".85" fill="#d8b45a"/><circle cx="32" cy="19.46" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="SRC" data-color="#a7c957"><title>Q1 pin 1 → net SRC</title><circle cx="32" cy="22.0" r=".85" fill="#d8b45a"/><circle cx="32" cy="22.0" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="+12V" data-color="#ff5d5d"><title>R4 pin 1 → net +12V</title><circle cx="38" cy="6.76" r=".85" fill="#d8b45a"/><circle cx="38" cy="6.76" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="DRAIN" data-color="#c77dff"><title>R4 pin 2 → net DRAIN</title><circle cx="38" cy="16.92" r=".85" fill="#d8b45a"/><circle cx="38" cy="16.92" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="DRAIN" data-color="#c77dff"><title>C4 pin 1 → net DRAIN</title><circle cx="43" cy="16.92" r=".85" fill="#d8b45a"/><circle cx="43" cy="16.92" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="OUT" data-color="#5ec8f2"><title>C4 pin 2 → net OUT</title><circle cx="48" cy="16.92" r=".85" fill="#d8b45a"/><circle cx="48" cy="16.92" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="OUT" data-color="#5ec8f2"><title>R6 pin 1 → net OUT</title><circle cx="55" cy="16.92" r=".85" fill="#d8b45a"/><circle cx="55" cy="16.92" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GND" data-color="#4c8dff"><title>R6 pin 2 → net GND</title><circle cx="55" cy="27.08" r=".85" fill="#d8b45a"/><circle cx="55" cy="27.08" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="SRC" data-color="#a7c957"><title>R5 pin 1 → net SRC</title><circle cx="32" cy="25.0" r=".85" fill="#d8b45a"/><circle cx="32" cy="25.0" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="SBYP" data-color="#f4a261"><title>R5 pin 2 → net SBYP</title><circle cx="32" cy="35.16" r=".85" fill="#d8b45a"/><circle cx="32" cy="35.16" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="SBYP" data-color="#f4a261"><title>R3 pin 1 → net SBYP</title><circle cx="38" cy="35.16" r=".85" fill="#d8b45a"/><circle cx="38" cy="35.16" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GND" data-color="#4c8dff"><title>R3 pin 2 → net GND</title><circle cx="38" cy="25.0" r=".85" fill="#d8b45a"/><circle cx="38" cy="25.0" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="SBYP" data-color="#f4a261"><title>C3 pin 1 → net SBYP</title><rect x="43.15" y="34.309999999999995" width="1.7" height="1.7" rx=".2" fill="#d8b45a"/><circle cx="44" cy="35.16" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GND" data-color="#4c8dff"><title>C3 pin 2 → net GND</title><circle cx="44" cy="32.66" r=".85" fill="#d8b45a"/><circle cx="44" cy="32.66" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="+12V" data-color="#ff5d5d"><title>C2 pin 1 → net +12V</title><rect x="44.15" y="5.91" width="1.7" height="1.7" rx=".2" fill="#d8b45a"/><circle cx="45" cy="6.76" r=".4" fill="#0b1220"/></g>
+<g class="pad" data-net="GND" data-color="#4c8dff"><title>C2 pin 2 → net GND</title><circle cx="45" cy="9.26" r=".85" fill="#d8b45a"/><circle cx="45" cy="9.26" r=".4" fill="#0b1220"/></g>
+</g>
+<g data-min="4"  fill="#f4f4f4" font-size="1.25" font-weight="700">
+<text x="22.4" y="12.2" text-anchor="end">R1 680k</text>
+<text x="22.4" y="27.4" text-anchor="end">R2 390k</text>
+<text x="40.0" y="12.2">R4 1k</text>
+<text x="30.4" y="31.6" text-anchor="end">R5 47</text>
+<text x="35.6" y="38.6">R3 330</text>
+<text x="57.0" y="22.4">R6 10k</text>
+<text x="12.5" y="17.6">C1 100n</text>
+<text x="44.0" y="14.8">C4 1µ</text>
+<text x="47.6" y="33.0">C3 100µ</text>
+<text x="48.6" y="8.4">C2 100µ</text>
+<text x="24.7" y="14.2">Q1 2N7000</text>
+<text x="3.0" y="25.4">J1 IN</text>
+<text x="36.8" y="4.2">J2 +12V / GND</text>
+<text x="60.7" y="23.8">J3 OUT</text>
+<text x="14" y="39.6" font-size="1.6" fill="#ffe08a">MOSFET PRE-AMP v1</text>
+<g font-size="1" fill="#cfe9da"><text x="6.6" y="19.9">IN</text><text x="6.6" y="22.5">GND</text><text x="29.8" y="1.9">+12V</text><text x="33" y="1.9">GND</text><text x="60.5" y="17.4">OUT</text><text x="60.5" y="20">GND</text></g>
+<g font-size="1.6" fill="#ffe08a"><text x="40.2" y="36.5">+</text><text x="43.2" y="30.4" fill="#cfe9da">−</text></g>
+<text x="41.9" y="9.3" font-size="1.5" fill="#ffe08a">−</text><text x="40.6" y="6.4" font-size="1.5" fill="#ffe08a">+</text>
+</g>
+<g data-min="5"  stroke="#000" stroke-width=".1">
+<path d="M24,6.76 V16.92" stroke="#bbb" stroke-width=".5"/><rect x="22.9" y="8.94" width="2.2" height="5.8" rx="1" fill="#d9c18b"/>
+<rect x="22.9" y="9.64" width="2.2" height=".45" fill="#6b3a1a" stroke="none"/>
+<rect x="22.9" y="10.74" width="2.2" height=".45" fill="#111" stroke="none"/>
+<rect x="22.9" y="11.84" width="2.2" height=".45" fill="#b32d2d" stroke="none"/>
+<rect x="22.9" y="12.940000000000001" width="2.2" height=".45" fill="#caa63c" stroke="none"/>
+<path d="M24,22 V32.16" stroke="#bbb" stroke-width=".5"/><rect x="22.9" y="24.18" width="2.2" height="5.8" rx="1" fill="#d9c18b"/>
+<rect x="22.9" y="24.88" width="2.2" height=".45" fill="#6b3a1a" stroke="none"/>
+<rect x="22.9" y="25.98" width="2.2" height=".45" fill="#111" stroke="none"/>
+<rect x="22.9" y="27.08" width="2.2" height=".45" fill="#b32d2d" stroke="none"/>
+<rect x="22.9" y="28.18" width="2.2" height=".45" fill="#caa63c" stroke="none"/>
+<path d="M38,6.76 V16.92" stroke="#bbb" stroke-width=".5"/><rect x="36.9" y="8.94" width="2.2" height="5.8" rx="1" fill="#d9c18b"/>
+<rect x="36.9" y="9.64" width="2.2" height=".45" fill="#6b3a1a" stroke="none"/>
+<rect x="36.9" y="10.74" width="2.2" height=".45" fill="#111" stroke="none"/>
+<rect x="36.9" y="11.84" width="2.2" height=".45" fill="#b32d2d" stroke="none"/>
+<rect x="36.9" y="12.940000000000001" width="2.2" height=".45" fill="#caa63c" stroke="none"/>
+<path d="M32,25 V35.16" stroke="#bbb" stroke-width=".5"/><rect x="30.9" y="27.18" width="2.2" height="5.8" rx="1" fill="#d9c18b"/>
+<rect x="30.9" y="27.88" width="2.2" height=".45" fill="#6b3a1a" stroke="none"/>
+<rect x="30.9" y="28.98" width="2.2" height=".45" fill="#111" stroke="none"/>
+<rect x="30.9" y="30.08" width="2.2" height=".45" fill="#b32d2d" stroke="none"/>
+<rect x="30.9" y="31.18" width="2.2" height=".45" fill="#caa63c" stroke="none"/>
+<path d="M38,25 V35.16" stroke="#bbb" stroke-width=".5"/><rect x="36.9" y="27.18" width="2.2" height="5.8" rx="1" fill="#d9c18b"/>
+<rect x="36.9" y="27.88" width="2.2" height=".45" fill="#6b3a1a" stroke="none"/>
+<rect x="36.9" y="28.98" width="2.2" height=".45" fill="#111" stroke="none"/>
+<rect x="36.9" y="30.08" width="2.2" height=".45" fill="#b32d2d" stroke="none"/>
+<rect x="36.9" y="31.18" width="2.2" height=".45" fill="#caa63c" stroke="none"/>
+<path d="M55,16.92 V27.08" stroke="#bbb" stroke-width=".5"/><rect x="53.9" y="19.1" width="2.2" height="5.8" rx="1" fill="#d9c18b"/>
+<rect x="53.9" y="19.8" width="2.2" height=".45" fill="#6b3a1a" stroke="none"/>
+<rect x="53.9" y="20.900000000000002" width="2.2" height=".45" fill="#111" stroke="none"/>
+<rect x="53.9" y="22.0" width="2.2" height=".45" fill="#b32d2d" stroke="none"/>
+<rect x="53.9" y="23.1" width="2.2" height=".45" fill="#caa63c" stroke="none"/>
+<rect x="12.9" y="18.36" width="7.2" height="2.2" rx=".3" fill="#e0a22a"/><path d="M14,19.46 h-.1 M19,19.46" stroke="#bbb"/>
+<rect x="41.9" y="15.820000000000002" width="7.2" height="2.2" rx=".3" fill="#e0a22a"/><path d="M43,16.92 h-.1 M48,16.92" stroke="#bbb"/>
+<path d="M30.8,15.6 A4,4 0 0 1 30.8,23.4 Z" fill="#1a1a1a"/><text x="32.9" y="19.9" font-size="1" fill="#aaa" stroke="none">2N7000</text>
+<circle cx="44" cy="33.91" r="3.1" fill="#27456e"/>
+<path d="M41.35,32.309999999999995 A3.1,3.1 0 0 1 46.65,32.309999999999995 Z" fill="#cfd8e8" stroke="none"/><text x="43.5" y="31.909999999999997" font-size="1.3" fill="#27456e" stroke="none" font-weight="700">−</text>
+<circle cx="45" cy="8.01" r="3.1" fill="#27456e"/>
+<path d="M42.35,9.61 A3.1,3.1 0 0 0 47.65,9.61 Z" fill="#cfd8e8" stroke="none"/><text x="44.5" y="11.01" font-size="1.3" fill="#27456e" stroke="none" font-weight="700">−</text>
+<rect x="3.7" y="18.19" width="2.6" height="5.1" fill="#222"/>
+<rect x="63.7" y="15.65" width="2.6" height="5.1" fill="#222"/>
+<rect x="29.7" y="2.2" width="5.1" height="2.6" fill="#222"/>
+<circle cx="5" cy="19.46" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="5" cy="22.0" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="31" cy="3.5" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="33.54" cy="3.5" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="65" cy="16.92" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="65" cy="19.46" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="14" cy="19.46" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="19" cy="19.46" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="24" cy="6.76" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="24" cy="16.92" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="24" cy="22.0" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="24" cy="32.16" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="32" cy="16.92" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="32" cy="19.46" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="32" cy="22.0" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="38" cy="6.76" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="38" cy="16.92" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="43" cy="16.92" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="48" cy="16.92" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="55" cy="16.92" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="55" cy="27.08" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="32" cy="25.0" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="32" cy="35.16" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="38" cy="35.16" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="38" cy="25.0" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="44" cy="35.16" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="44" cy="32.66" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="45" cy="6.76" r=".45" fill="#c9c9c9" stroke="none"/>
+<circle cx="45" cy="9.26" r=".45" fill="#c9c9c9" stroke="none"/>
+</g></svg></div>
+    <div class="cap">Top layer tracks = red · bottom layer ground pour = blue hatch · yellow outline = <code>Edge.Cuts</code> · four M3 mounting holes in the corners.</div>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><b>Why this layout?</b><ul><li>Signal flows <b>left → right</b>: IN → C1 → gate → drain → C4 → OUT.</li><li>R1, R2, C1 sit right next to the gate → very short, quiet gate wire.</li><li>All three GND connectors are covered by the same ground plane.</li></ul></div>
+    <div class="card"><b>Track widths</b><ul><li>Signal: <b>0.4 mm</b></li><li>+12 V rail: <b>0.8 mm</b> (thick red line along the top)</li><li>GND: no tracks — the bottom-layer <b>fill</b> does it</li></ul></div>
+    <div class="card"><b>Thermal relief</b><ul><li>Blue "+" marks on GND pads = thermal spokes. They make soldering easier because the pad doesn't lose heat into the whole plane.</li><li>KiCad adds them automatically.</li></ul></div>
+  </div>
+
+  <h3>3.4 · Footprint cheat-sheet (match them to your real parts)</h3>
+  <div class="fpgrid"><div class="fp"><svg viewBox="0 0 190 120" width="190" aria-hidden="true" font-family="system-ui,sans-serif" font-size="9"><rect width="190" height="120" rx="8" fill="#0d3b2a"/><path d="M30,50 A40,40 0 0 1 160,50 Z" transform="translate(0,6)" fill="none" stroke="#f4f4f4" stroke-width="1.5"/><circle cx="55" cy="60" r="7" fill="#d8b45a"/><circle cx="55" cy="60" r="3" fill="#0b1220"/><circle cx="95" cy="60" r="7" fill="#d8b45a"/><circle cx="95" cy="60" r="3" fill="#0b1220"/><circle cx="135" cy="60" r="7" fill="#d8b45a"/><circle cx="135" cy="60" r="3" fill="#0b1220"/><g text-anchor="middle" fill="#fff" font-weight="700"><text x="55" y="84">1 S</text><text x="95" y="84">2 G</text><text x="135" y="84">3 D</text></g><path d="M55,100 H95 M55,96 V104 M95,96 V104" stroke="#ffe08a" stroke-width="1"/><text x="75.0" y="95" text-anchor="middle" fill="#ffe08a">2.54</text></svg><b>TO-92 (Q1)</b><div>Package_TO_SOT_THT:<br>TO-92_Inline<br>pitch 2.54 mm</div></div><div class="fp"><svg viewBox="0 0 190 120" width="190" aria-hidden="true" font-family="system-ui,sans-serif" font-size="9"><rect width="190" height="120" rx="8" fill="#0d3b2a"/><rect x="55" y="43" width="80" height="26" fill="none" stroke="#f4f4f4" stroke-width="1.5"/><circle cx="20" cy="56" r="7" fill="#d8b45a"/><circle cx="20" cy="56" r="3" fill="#0b1220"/><circle cx="170" cy="56" r="7" fill="#d8b45a"/><circle cx="170" cy="56" r="3" fill="#0b1220"/><path d="M27,56 H55 M135,56 H163" stroke="#f4f4f4"/><path d="M20,100 H170 M20,96 V104 M170,96 V104" stroke="#ffe08a" stroke-width="1"/><text x="95.0" y="95" text-anchor="middle" fill="#ffe08a">10.16 mm</text><text x="95" y="38" text-anchor="middle" fill="#cfe9da">body 6.3 × 2.5</text></svg><b>Axial resistor</b><div>R_Axial_DIN0207_<br>L6.3mm_D2.5mm_<br>P10.16mm_Horizontal</div></div><div class="fp"><svg viewBox="0 0 190 120" width="190" aria-hidden="true" font-family="system-ui,sans-serif" font-size="9"><rect width="190" height="120" rx="8" fill="#0d3b2a"/><rect x="48" y="40" width="94" height="32" fill="none" stroke="#f4f4f4" stroke-width="1.5"/><circle cx="70" cy="56" r="7" fill="#d8b45a"/><circle cx="70" cy="56" r="3" fill="#0b1220"/><circle cx="120" cy="56" r="7" fill="#d8b45a"/><circle cx="120" cy="56" r="3" fill="#0b1220"/><path d="M70,100 H120 M70,96 V104 M120,96 V104" stroke="#ffe08a" stroke-width="1"/><text x="95.0" y="95" text-anchor="middle" fill="#ffe08a">5.00 mm</text><text x="95" y="34" text-anchor="middle" fill="#cfe9da">body 7.2 × 2.5</text></svg><b>Film / ceramic cap</b><div>C_Rect_L7.2mm_W2.5mm_<br>P5.00mm_…<br>(C1, C4)</div></div><div class="fp"><svg viewBox="0 0 190 120" width="190" aria-hidden="true" font-family="system-ui,sans-serif" font-size="9"><rect width="190" height="120" rx="8" fill="#0d3b2a"/><circle cx="95" cy="52" r="38" fill="none" stroke="#f4f4f4" stroke-width="1.5"/><rect x="75" y="47" width="14" height="14" fill="#d8b45a"/><circle cx="82" cy="54" r="3" fill="#0b1220"/><circle cx="112" cy="54" r="7" fill="#d8b45a"/><circle cx="112" cy="54" r="3" fill="#0b1220"/><text x="82" y="80" text-anchor="middle" fill="#ffe08a" font-size="12" font-weight="700">+</text><path d="M82,106 H112 M82,102 V110 M112,102 V110" stroke="#ffe08a" stroke-width="1"/><text x="97.0" y="101" text-anchor="middle" fill="#ffe08a">2.50 mm</text></svg><b>Electrolytic (C2, C3)</b><div>CP_Radial_D6.3mm_P2.50mm<br>pad 1 square = <b>+</b></div></div><div class="fp"><svg viewBox="0 0 190 120" width="190" aria-hidden="true" font-family="system-ui,sans-serif" font-size="9"><rect width="190" height="120" rx="8" fill="#0d3b2a"/><rect x="75" y="14" width="40" height="90" fill="none" stroke="#f4f4f4" stroke-width="1.5"/><rect x="87" y="30" width="16" height="16" fill="#d8b45a"/><circle cx="95" cy="38" r="3" fill="#0b1220"/><circle cx="95" cy="76" r="8" fill="#d8b45a"/><circle cx="95" cy="76" r="3" fill="#0b1220"/><g fill="#fff" font-weight="700"><text x="120" y="42">1</text><text x="120" y="80">2</text></g><text x="60" y="64" text-anchor="end" fill="#ffe08a">2.54</text></svg><b>Pin header 1×02 (J1–J3)</b><div>PinHeader_1x02_P2.54mm_<br>Vertical<br>square pad = pin 1</div></div></div>
+  <div class="warn"><b>Measure before you buy or choose:</b> film capacitors come in different pitches (5.0 or 7.5 mm) and electrolytics in different diameters (5 mm, 6.3 mm…). If your part is different, pick the matching footprint <i>before</i> you route.</div>
+
+  <details>
+    <summary>Exact part coordinates (for the layout above)</summary>
+    <p>Draw the board outline from (100 , 100) to (170 , 142) in KiCad, then <b>add 100 to every X and Y</b> below. Select a footprint, press <kbd>E</kbd>, type X and Y, and set the rotation until pin 2 is where the last column says. (KiCad's Y axis grows <i>downward</i>, same as the picture.)</p>
+    <div class="tscroll"><table><tr><th>Ref</th><th>Value</th><th>Footprint</th><th>Role</th><th>Pin 1 at (X , Y) mm</th><th>Orientation</th></tr><tr><td><b>J1</b></td><td>Conn_01x02</td><td><code>PinHeader_1x02_P2.54mm_Vertical</code></td><td>IN / GND</td><td>5 , 19.46</td><td>pin 2 below pin 1</td></tr><tr><td><b>J2</b></td><td>Conn_01x02</td><td><code>PinHeader_1x02_P2.54mm_Vertical</code></td><td>+12 V / GND</td><td>31 , 3.5</td><td>pin 2 to the right of pin 1</td></tr><tr><td><b>J3</b></td><td>Conn_01x02</td><td><code>PinHeader_1x02_P2.54mm_Vertical</code></td><td>OUT / GND</td><td>65 , 16.92</td><td>pin 2 below pin 1</td></tr><tr><td><b>C1</b></td><td>100n</td><td><code>C_Rect (5.00 mm pitch)</code></td><td>input coupling</td><td>14 , 19.46</td><td>pin 2 to the right</td></tr><tr><td><b>C4</b></td><td>1µ</td><td><code>C_Rect (5.00 mm pitch)</code></td><td>output coupling</td><td>43 , 16.92</td><td>pin 2 to the right</td></tr><tr><td><b>C3</b></td><td>100µ</td><td><code>CP_Radial_D6.3mm_P2.50mm</code></td><td>source bypass (+ = pin 1)</td><td>44 , 35.16</td><td>pin 2 above pin 1</td></tr><tr><td><b>C2</b></td><td>100µ</td><td><code>CP_Radial_D6.3mm_P2.50mm</code></td><td>supply decoupling (+ = pin 1)</td><td>45 , 6.76</td><td>pin 2 below pin 1</td></tr><tr><td><b>R1</b></td><td>680k</td><td><code>R_Axial_DIN0207…P10.16mm</code></td><td>bias, +12 V → gate</td><td>24 , 6.76</td><td>pin 2 below (10.16 mm)</td></tr><tr><td><b>R2</b></td><td>390k</td><td><code>R_Axial_DIN0207…P10.16mm</code></td><td>bias, gate → GND</td><td>24 , 22.0</td><td>pin 2 below</td></tr><tr><td><b>R4</b></td><td>1k</td><td><code>R_Axial_DIN0207…P10.16mm</code></td><td>drain resistor RD</td><td>38 , 6.76</td><td>pin 2 below</td></tr><tr><td><b>R5</b></td><td>47</td><td><code>R_Axial_DIN0207…P10.16mm</code></td><td>source resistor RS1</td><td>32 , 25.0</td><td>pin 2 below</td></tr><tr><td><b>R3</b></td><td>330</td><td><code>R_Axial_DIN0207…P10.16mm</code></td><td>source resistor RS2 (bypassed)</td><td>38 , 35.16</td><td>pin 2 <b>above</b></td></tr><tr><td><b>R6</b></td><td>10k</td><td><code>R_Axial_DIN0207…P10.16mm</code></td><td>load RL</td><td>55 , 16.92</td><td>pin 2 below</td></tr><tr><td><b>Q1</b></td><td>2N7000</td><td><code>TO-92_Inline</code></td><td>MOSFET</td><td>32 , 22.0</td><td>pin 1 = S at the bottom, 2 = G, 3 = D going up</td></tr></table></div>
+  </details>
+
+<h3>3.5 · KiCad step by step</h3>
 
   <div class="step"><div class="n">1</div><div class="body"><h4>Create the project</h4>
     <p>Install KiCad 8 (or 9). <b>File → New Project</b> → name it <code>mosfet_preamp</code>. You get a <b>Schematic Editor</b> and a <b>PCB Editor</b> inside the project.</p></div></div>
@@ -625,7 +913,7 @@ Cgd  g d 5p
 
   <div class="step"><div class="n">7</div><div class="body"><h4>Place the parts</h4>
     <ul>
-      <li>Drag parts with <kbd>M</kbd> (move) and <kbd>R</kbd> (rotate). Use the placement plan in 3.2.</li>
+      <li>Drag parts with <kbd>M</kbd> (move) and <kbd>R</kbd> (rotate). Copy the layout in 3.3 (or use the exact coordinates).</li>
       <li>Keep R1, R2, C1 very close to the gate; keep RS2/C3 close to the source; connectors on the board edges.</li>
       <li>Aim for the ratsnest lines to cross as little as possible.</li>
     </ul></div></div>
@@ -831,6 +1119,38 @@ document.querySelectorAll('button.copy').forEach(function(b){
       '<span class="badge '+(ok3?'ok':'bad')+'">fH ≈ '+fmtF(fHh)+' '+(ok3?'✔':'✘ need ≥ 20 kHz')+'</span>';
   }
   draw();
+})();
+
+/* ---------- PCB stage viewer ---------- */
+(function(){
+  var svg=document.getElementById('board'); if(!svg) return;
+  var txt={
+    1:'<b>Stage 1 — Update PCB from Schematic.</b> Footprints appear with thin white <i>ratsnest</i> lines: "these pins must be connected". Move parts until it looks like this and the lines are short.',
+    2:'<b>Stage 2 — Route (press X).</b> Replace each ratsnest line with a copper track. Signal 0.4 mm, +12 V rail 0.8 mm. Ground has no tracks yet.',
+    3:'<b>Stage 3 — Ground fill on the bottom layer.</b> Add a filled zone on <code>B.Cu</code>, net GND, press B. Every ground pad is now connected through the plane (thermal spokes).',
+    4:'<b>Stage 4 — Silkscreen.</b> Reference names, values, polarity (+ / −) and connector labels printed on the board, so you can solder without this guide.',
+    5:'<b>Stage 5 — Assembled.</b> How the real components sit on the board. Note the resistors lie upright (10.16 mm pitch) and the electrolytics have the − stripe.'};
+  var cur=1, active=null;
+  function apply(){
+    svg.querySelectorAll('[data-min]').forEach(function(e){e.style.display = cur>=+e.dataset.min?'':'none';});
+    svg.querySelectorAll('[data-max]').forEach(function(e){e.style.display = cur<=+e.dataset.max?'':'none';});
+    svg.querySelectorAll('[data-net]').forEach(function(e){
+      var on = !active || e.dataset.net===active;
+      e.style.opacity = on?'':'0.12';
+      if(e.tagName==='path'&&e.getAttribute('stroke')){ if(active&&on) e.setAttribute('stroke',e.dataset.color); else if(e.closest('[data-min="2"]')) e.setAttribute('stroke','#e8454b'); else if(e.closest('[data-max]')) e.setAttribute('stroke','#e8e8e8'); }
+    });
+    document.getElementById('stagetxt').innerHTML=txt[cur];
+    document.querySelectorAll('#stages button').forEach(function(b){b.classList.toggle('on',+b.dataset.s===cur);});
+  }
+  document.querySelectorAll('#stages button').forEach(function(b){b.addEventListener('click',function(){cur=+b.dataset.s;apply();});});
+  var nets={'+12V':'#ff5d5d','GND':'#4c8dff','IN':'#ffb703','GATE':'#2ec4b6','DRAIN':'#c77dff','OUT':'#5ec8f2','SRC':'#a7c957','SBYP':'#f4a261'};
+  var box=document.getElementById('netchips'); box.innerHTML='<span class="lbl">Highlight net:</span>';
+  Object.keys(nets).forEach(function(n){
+    var b=document.createElement('button'); b.innerHTML='<i style="background:'+nets[n]+'"></i>'+n;
+    b.addEventListener('click',function(){active=(active===n)?null:n;box.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});if(active)b.classList.add('on');apply();});
+    box.appendChild(b);
+  });
+  apply();
 })();
 </script>
 </body>
